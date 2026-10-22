@@ -41,6 +41,7 @@ from inv_proj import (
     cv,
     mix_seed,
 )
+from flow_parts import FlowPartsWriter, flat_audit
 from inv_proj_runner import (
     RunResult,
     SimulationConfig,
@@ -143,38 +144,67 @@ class _Packer:
         return bytes(self._buf)
 
 
-def _flat_flows(config: SimulationConfig) -> list[float]:
-    flows = [0.0] * int(config.max_year)
+def _flat_audit(config: SimulationConfig) -> dict[str, list[float]]:
+    years = int(config.max_year)
+    contribution = 0.0
+    contribution_from = 1
+    contribution_to = years
     if _positive_amount(config.contributions) > 0:
-        amount = cv(config.contributions.strip())
-        start, end = _clamp_period_range(
+        contribution = cv(config.contributions.strip())
+        contribution_from, contribution_to = _clamp_period_range(
             config.contributions_from_period,
             config.contributions_to_period,
-            config.max_year,
+            years,
         )
-        for year in range(start, end + 1):
-            flows[year - 1] += amount
+    withdrawal = 0.0
+    withdrawal_from = 1
+    withdrawal_to = years
     if _positive_amount(config.withdrawals) > 0:
-        amount = cv(config.withdrawals.strip().lstrip("-"))
-        start, end = _clamp_period_range(
+        withdrawal = cv(config.withdrawals.strip().lstrip("-"))
+        withdrawal_from, withdrawal_to = _clamp_period_range(
             config.withdrawals_from_period,
             config.withdrawals_to_period,
-            config.max_year,
+            years,
         )
-        for year in range(start, end + 1):
-            flows[year - 1] -= amount
-    return flows
+    return flat_audit(
+        years,
+        contribution,
+        contribution_from,
+        contribution_to,
+        withdrawal,
+        withdrawal_from,
+        withdrawal_to,
+    )
+
+
+def _flat_flows(config: SimulationConfig) -> list[float]:
+    audit = _flat_audit(config)
+    return [audit["contributions"][index] + audit["withdrawals"][index] for index in range(int(config.max_year))]
+
+
+def _write_flat_parts(config: SimulationConfig) -> None:
+    audit = _flat_audit(config)
+    with FlowPartsWriter(config.output_dir / "flows.csv") as parts:
+        for simulation in range(1, int(config.nb_projections) + 1):
+            parts.add(simulation, audit)
 
 
 def _flow_matrix(config: SimulationConfig) -> list[list[float]] | None:
-    """Per-projection flows when a custom Viva program is present."""
+    """Per-projection flows when a custom Viva program is present.
+
+    Each draw already carries an audit of named amounts. Those rows are written
+    to ``flows.csv`` and then dropped, so the names are not held for the whole run.
+    """
     if not (config.viva_source or "").strip():
         return None
     engine = _build_flow_engine(config)
     matrix: list[list[float]] = []
-    for projection in range(int(config.nb_projections)):
-        seed = mix_seed(config.rng_seed, STREAM_VIVA, projection + 1)
-        matrix.append(list(engine.draw_flows(seed=seed).flows))
+    with FlowPartsWriter(config.output_dir / "flows.csv") as parts:
+        for projection in range(int(config.nb_projections)):
+            seed = mix_seed(config.rng_seed, STREAM_VIVA, projection + 1)
+            drawn = engine.draw_flows(seed=seed)
+            matrix.append(list(drawn.flows))
+            parts.add(projection + 1, drawn.audit)
     return matrix
 
 
@@ -183,6 +213,7 @@ def prepare_flows(config: SimulationConfig) -> list[float] | list[list[float]]:
     matrix = _flow_matrix(config)
     if matrix is not None:
         return matrix
+    _write_flat_parts(config)
     return _flat_flows(config)
 
 

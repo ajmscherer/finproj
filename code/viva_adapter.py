@@ -83,8 +83,13 @@ class VivaFlowEngine(FlowEngine):
             ]
             flows.append(sum(year_flows))
 
+        seen: list[str] = []
+        for flow in vflows:
+            name = flow[name_key]
+            if name not in seen:
+                seen.append(name)
         audit = {}
-        for name in {flow[name_key] for flow in vflows}:
+        for name in seen:
             audit[name] = []
             for year in range(self.horizon_years):
                 year_flows = [

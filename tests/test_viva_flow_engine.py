@@ -31,10 +31,11 @@ class VivaFlowEngineTest(unittest.TestCase):
         self.assertEqual(
             result.audit,
             {
-                "draw": [0, -2000.0, -2000.0, 0, 0],
                 "savings": [5000.0, 5000.0, 5000.0, 0, 0],
+                "draw": [0, -2000.0, -2000.0, 0, 0],
             },
         )
+        self.assertEqual(list(result.audit), ["savings", "draw"])
         self.assertEqual(result.start_year, 2025)
         self.assertEqual(result.horizon_years, 5)
     def test_summarize_julian_example(self):
