@@ -106,6 +106,23 @@ class RustEngineMatchTest(unittest.TestCase):
         config.viva_source = "flow: bonus, 5k per year, from year 1, to year 3"
         self._compare(config)
 
+    def test_earliest_latest_matches_python(self) -> None:
+        config = default_config()
+        config.max_year = 8
+        config.nb_projections = 4
+        config.rng_seed = 11
+        config.contributions = "0"
+        config.withdrawals = "0"
+        config.viva_source = (
+            "life: Paul, man, born 1980\n"
+            "life: Ada, woman, born 1984\n"
+            "event: sale, year 2030, probability 70%\n"
+            "flow: bonus, 10k, upon earliest of sale and Paul.death\n"
+            "flow: pension, 5k per year, from latest of (sale, year 3), "
+            "until earliest of Paul.death and Ada.death\n"
+        )
+        self._compare(config)
+
     def test_output_csv_matches_python(self) -> None:
         config = default_config()
         config.max_year = 3

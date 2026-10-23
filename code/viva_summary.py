@@ -30,12 +30,33 @@ def _format_viva_amount(value: float) -> str:
     return f"{sign}{amount:g}"
 
 
+def _format_member(member: dict[str, Any]) -> str:
+    kind = member.get("kind")
+    if kind == "event":
+        return str(member.get("name"))
+    if kind in ("death", "birth"):
+        return f"{member.get('target')}.{kind}"
+    if kind == "year":
+        return f"year {member.get('year')}"
+    return str(member)
+
+
+def _format_aggregate(node: dict[str, Any]) -> str:
+    op = node.get("op") or node.get("kind")
+    members = node.get("members") or []
+    return f"{op} of " + " and ".join(_format_member(member) for member in members)
+
+
 def _format_viva_time_window(time_window: dict[str, Any] | None) -> str:
     if not time_window:
         return ""
     kind = time_window.get("kind")
     if kind == "absolute_year":
         return f"year {time_window['year']}"
+    if kind in ("earliest", "latest"):
+        return _format_aggregate(time_window)
+    if kind == "after_event" and time_window.get("op") in ("earliest", "latest"):
+        return f"{time_window.get('years')} years after {_format_aggregate(time_window)}"
     return str(time_window)
 
 
@@ -74,7 +95,15 @@ def _compact_flow(flow) -> str:
         kind = modifier.get("kind")
         target = modifier.get("target")
         attr = modifier.get("attr")
-        if kind == "upon":
+        if modifier.get("op") in ("earliest", "latest"):
+            phrase = _format_aggregate(modifier)
+            if kind == "upon":
+                suffix = f" @{phrase}"
+            elif kind == "until":
+                suffix = f" until {phrase}"
+            elif kind == "from_when":
+                suffix = f" from {phrase}"
+        elif kind == "upon":
             suffix = f" @{target}" + (f".{attr}" if attr else "")
         elif kind == "until":
             suffix = f" until {target}" + (f".{attr}" if attr else "")

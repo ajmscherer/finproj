@@ -55,6 +55,56 @@ class VivaFlowEngineTest(unittest.TestCase):
             self.assertIn("wedding", summary.events[0])
             self.assertIn("party", summary.flows[0])
 
+    def test_earliest_and_latest_become_yearly_amounts(self):
+        source = """
+        event: sale, year 2030
+        event: ipo, year 2034
+        flow: bonus, 10k, upon earliest of sale and ipo
+        flow: phase, 1k per year, from latest of sale and year 2032, until year 2034
+        """
+        engine = VivaFlowEngine.build(source, start_year=2028, horizon_years=8)
+        result = engine.draw_flows(seed=1)
+        self.assertEqual(
+            result.flows,
+            [0.0, 0.0, 10000.0, 0.0, 1000.0, 1000.0, 1000.0, 0.0],
+        )
+        self.assertEqual(result.audit["bonus"], [0.0, 0.0, 10000.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        self.assertEqual(result.audit["phase"], [0.0, 0.0, 0.0, 0.0, 1000.0, 1000.0, 1000.0, 0.0])
+
+    def test_latest_of_death_is_stable_and_ends_a_flow(self):
+        source = """
+        life: Paul, man, born 1980
+        event: sale, year 2030
+        flow: cover, 2k per year, from year 2028, until earliest of sale and Paul.death
+        flow: payout, 50k, upon latest of (sale, Paul.death)
+        """
+        engine = VivaFlowEngine.build(source, start_year=2026, horizon_years=80)
+        first = engine.draw_flows(seed=1)
+        second = engine.draw_flows(seed=1)
+        self.assertEqual(first.flows, second.flows)
+        payout_years = [index for index, value in enumerate(first.audit["payout"]) if value]
+        self.assertEqual(len(payout_years), 1)
+        cover_years = [index for index, value in enumerate(first.audit["cover"]) if value]
+        self.assertTrue(all(year <= payout_years[0] for year in cover_years))
+
+    def test_summary_prints_earliest_and_latest(self):
+        summary, error = try_summarize_viva_source(
+            "life: John, man, born 1970\n"
+            "life: Lucy, woman, born 1972\n"
+            "event: wedding, year 2030\n"
+            "event: move, year 2028\n"
+            "event: school, 1 years after earliest of wedding and move\n"
+            "event: FirstToDie, latest of (John's death, Lucy's death)\n"
+            "flow: pension, 40k per year, from latest of wedding and year 2035\n"
+        )
+        self.assertIsNone(error)
+        self.assertIsNotNone(summary)
+        if summary is not None:
+            text = " ".join(summary.events + summary.flows)
+            self.assertIn("earliest of wedding and move", text)
+            self.assertIn("latest of John.death and Lucy.death", text)
+            self.assertIn("from latest of wedding and year 2035", text)
+
 
 if __name__ == "__main__":
     unittest.main()
