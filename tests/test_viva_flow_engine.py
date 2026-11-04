@@ -38,6 +38,26 @@ class VivaFlowEngineTest(unittest.TestCase):
         self.assertEqual(list(result.audit), ["savings", "draw"])
         self.assertEqual(result.start_year, 2025)
         self.assertEqual(result.horizon_years, 5)
+    def test_quoted_and_bracketed_names_are_one_name(self):
+        source = """
+        life: "José María", man, born 1960
+        event: "mariage", year 2030, probability 100%
+        flow: gift, 10k, upon [mariage]
+        flow: pension, 1k per year, until "José María"'s death
+        """
+        summary, error = try_summarize_viva_source(source)
+        self.assertIsNone(error)
+        self.assertIsNotNone(summary)
+        if summary is None:
+            return
+        self.assertIn("José María", summary.lives[0])
+        self.assertIn("mariage", summary.events[0])
+        self.assertIn("gift", summary.flows[0])
+        engine = VivaFlowEngine.build(source, start_year=2026, horizon_years=10)
+        result = engine.draw_flows(seed=1)
+        self.assertEqual(result.audit["gift"][4], 10000.0)
+        self.assertNotIn('"', summary.lives[0])
+
     def test_summarize_julian_example(self):
         summary, error = try_summarize_viva_source(
             "life: Julian, man, born 2000\n"
