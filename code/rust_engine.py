@@ -112,6 +112,18 @@ def _library() -> ctypes.CDLL:
                 ctypes.c_void_p,
             ]
             lib.finproj_run_with_progress.restype = ctypes.c_int
+        if hasattr(lib, "finproj_run_candidates"):
+            lib.finproj_run_candidates.argtypes = [
+                ctypes.c_void_p,
+                ctypes.c_size_t,
+                ctypes.c_void_p,
+                ctypes.c_size_t,
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.c_size_t),
+                ctypes.c_char_p,
+                ctypes.c_size_t,
+            ]
+            lib.finproj_run_candidates.restype = ctypes.c_int
         _LIB = lib
     return _LIB
 
@@ -358,6 +370,98 @@ def _call_engine(
     values = [out_ptr[i] for i in range(count)]
     lib.finproj_free(out_ptr, count)
     return values
+
+
+def _pack_candidates(
+    config: SimulationConfig,
+    candidates: list[tuple[dict[str, float] | None, list[float] | None]],
+) -> bytes:
+    asset_ids = list(config.risk_param.keys())
+    index = {asset_id: i for i, asset_id in enumerate(asset_ids)}
+    years = int(config.max_year)
+    pack = _Packer()
+    pack.u32(len(candidates))
+    for mix, overlay in candidates:
+        if mix is None:
+            pack.u32(0)
+        else:
+            items = list(mix.items())
+            pack.u32(len(items))
+            for asset_id, weight in items:
+                if asset_id not in index:
+                    raise ValueError(f"mix asset {asset_id} has no return distribution")
+                pack.u32(index[asset_id])
+                pack.f64(weight)
+        values = list(overlay) if overlay is not None else [0.0] * years
+        if len(values) != years:
+            raise ValueError("overlay does not match the horizon")
+        for value in values:
+            pack.f64(value)
+    return pack.finish()
+
+
+def score_candidates(
+    config: SimulationConfig,
+    candidates: list[tuple[dict[str, float] | None, list[float] | None]],
+    *,
+    flows: list[float] | list[list[float]] | None = None,
+) -> list[list[float]]:
+    """Ending NAV for each candidate on one shared return draw.
+
+    Each candidate is ``(mix, overlay)``. ``mix`` is investable weights in
+    percent, or ``None`` to keep the spec mix. ``overlay`` is a yearly cash
+    add-on (positive contribution, negative withdrawal), or ``None`` for zeros.
+    Returns ``endings[candidate][path]``.
+    """
+    if not candidates:
+        raise ValueError("at least one candidate is required")
+    if int(config.nb_projections) < 1:
+        raise ValueError("nb_projections must be at least 1")
+    if int(config.max_year) < 1:
+        raise ValueError("max_year must be at least 1")
+    sync_config_with_catalog(config)
+    config.asset_catalog.validate()
+    validate_allocation(config.risk_mix, config.asset_catalog)
+    validate_correlation(config.risk_param, config.risk_correlation)
+    for mix, _overlay in candidates:
+        if mix is not None:
+            validate_allocation(mix, config.asset_catalog)
+    if flows is None:
+        flows = prepare_flows(config)
+    spec = _pack_spec(config, flows, None)
+    packed = _pack_candidates(config, candidates)
+    lib = _library()
+    if not hasattr(lib, "finproj_run_candidates"):
+        raise AttributeError(
+            "This libfinproj_engine has no finproj_run_candidates. "
+            "Rebuild with cargo build --release --manifest-path rust/Cargo.toml -p finproj_engine"
+        )
+    spec_buf = (ctypes.c_uint8 * len(spec)).from_buffer_copy(spec)
+    cand_buf = (ctypes.c_uint8 * len(packed)).from_buffer_copy(packed)
+    out_ptr = ctypes.POINTER(ctypes.c_double)()
+    out_count = ctypes.c_size_t()
+    err = ctypes.create_string_buffer(1024)
+    code = lib.finproj_run_candidates(
+        ctypes.cast(spec_buf, ctypes.c_void_p),
+        len(spec),
+        ctypes.cast(cand_buf, ctypes.c_void_p),
+        len(packed),
+        ctypes.byref(out_ptr),
+        ctypes.byref(out_count),
+        err,
+        len(err),
+    )
+    if code != 0:
+        message = err.value.decode("utf-8", errors="replace") or "rust engine failed"
+        raise ValueError(message)
+    count = int(out_count.value)
+    values = [out_ptr[i] for i in range(count)]
+    lib.finproj_free(out_ptr, count)
+    n_proj = int(config.nb_projections)
+    n_cand = len(candidates)
+    if count != n_cand * n_proj:
+        raise ValueError(f"expected {n_cand * n_proj} endings, got {count}")
+    return [values[i * n_proj : (i + 1) * n_proj] for i in range(n_cand)]
 
 
 def run_simulation_rust(

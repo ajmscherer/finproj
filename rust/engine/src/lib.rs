@@ -115,6 +115,59 @@ pub extern "C" fn finproj_run_with_progress(
     )
 }
 
+/// Score many mix/flow candidates on one shared return draw.
+/// `candidates` is packed separately from the FPR1 spec. On success,
+/// `*out_nav` is `n_candidates * n_projections` little-endian f64s,
+/// candidate-major, path within candidate, and the caller frees them
+/// with `finproj_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn finproj_run_candidates(
+    spec: *const u8,
+    spec_len: usize,
+    candidates: *const u8,
+    candidates_len: usize,
+    out_nav: *mut *mut f64,
+    out_count: *mut usize,
+    err_buf: *mut c_char,
+    err_cap: usize,
+) -> i32 {
+    if !out_nav.is_null() {
+        unsafe { *out_nav = std::ptr::null_mut() };
+    }
+    if !out_count.is_null() {
+        unsafe { *out_count = 0 };
+    }
+    if spec.is_null() || candidates.is_null() || out_nav.is_null() || out_count.is_null() {
+        write_err(err_buf as *mut u8, err_cap, "null argument");
+        return 1;
+    }
+    let spec_bytes = unsafe { std::slice::from_raw_parts(spec, spec_len) };
+    let cand_bytes = unsafe { std::slice::from_raw_parts(candidates, candidates_len) };
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        engine::run_packed_candidates(spec_bytes, cand_bytes)
+    }));
+    let nav = match result {
+        Ok(Ok(nav)) => nav,
+        Ok(Err(message)) => {
+            write_err(err_buf as *mut u8, err_cap, &message);
+            return 1;
+        }
+        Err(_) => {
+            write_err(err_buf as *mut u8, err_cap, "rust engine panicked");
+            return 1;
+        }
+    };
+    let mut nav = nav;
+    let count = nav.len();
+    let ptr = nav.as_mut_ptr();
+    std::mem::forget(nav);
+    unsafe {
+        *out_nav = ptr;
+        *out_count = count;
+    }
+    0
+}
+
 /// Release a buffer returned by `finproj_run`.
 #[unsafe(no_mangle)]
 pub extern "C" fn finproj_free(ptr: *mut f64, count: usize) {

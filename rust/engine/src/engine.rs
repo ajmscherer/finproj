@@ -19,6 +19,7 @@
 //! the header, `1` appends rows), then the CSV path and the audit path.
 //! A length of zero skips that file.
 
+use std::collections::HashSet;
 use std::fs::{File, OpenOptions};
 use std::io::{BufWriter, Write};
 use std::os::raw::c_void;
@@ -352,15 +353,181 @@ fn rebalance(lines: &mut [f64], mix: &[(usize, f64)]) -> Result<(), String> {
 
 // Initialize the portfolio to the starting values.
 fn starting_portfolio(spec: &Spec) -> Result<Vec<f64>, String> {
+    starting_portfolio_with(spec, &spec.mix)
+}
+
+fn starting_portfolio_with(spec: &Spec, mix: &[(usize, f64)]) -> Result<Vec<f64>, String> {
+    if mix.is_empty() {
+        return Err("risk mix is empty".to_string());
+    }
     let mut lines = vec![0.0; spec.n_assets];
     lines[spec.liquidity] = spec.cash_buffer;
     let mut invested = vec![0.0; spec.n_assets];
-    invested[spec.mix[0].0] = spec.initial_capital - spec.cash_buffer;
-    rebalance(&mut invested, &spec.mix)?;
+    invested[mix[0].0] = spec.initial_capital - spec.cash_buffer;
+    rebalance(&mut invested, mix)?;
     for index in 0..spec.n_assets {
         lines[index] += invested[index];
     }
     Ok(lines)
+}
+
+/// One projection's yearly asset returns, same draws as `run_projection`.
+fn draw_projection_returns(spec: &Spec, projection: usize) -> Vec<Vec<f64>> {
+    let id = spec.start_projection + projection + 1;
+    let seed = mix_seed(spec.rng_seed, STREAM_RETURNS, id as u64);
+    let mut rng = PyRandom::seed_u64(seed);
+    let n = spec.n_assets;
+    let mut years = Vec::with_capacity(spec.n_years);
+    let mut z = vec![0.0; n];
+    for period in 1..=spec.n_years {
+        for shock in &mut z {
+            *shock = rng.gauss(0.0, 1.0);
+        }
+        let mut returns = vec![0.0; n];
+        for asset in 0..n {
+            let mut correlated = 0.0;
+            for (source, shock) in z.iter().enumerate() {
+                correlated += spec.cholesky[asset][source] * shock;
+            }
+            let year = period - 1;
+            let shock_scale = spec.sigma[asset][year];
+            returns[asset] = if shock_scale == 0.0 {
+                spec.mu[asset][year] / 100.0
+            } else {
+                (spec.mu[asset][year] + shock_scale * correlated) / 100.0
+            };
+        }
+        years.push(returns);
+    }
+    years
+}
+
+/// One year of portfolio math, no CSV. `flow` is spec flow plus overlay.
+fn advance_year(
+    spec: &Spec,
+    lines: &mut [f64],
+    _period: usize,
+    flow: f64,
+    returns: &[f64],
+    rebalance_mix: &[(usize, f64)],
+) -> Result<f64, String> {
+    let contributions = flow.max(0.0);
+    let withdrawals = (-flow).max(0.0);
+    let mut bop = lines.to_vec();
+    bop[spec.liquidity] += contributions;
+    let available_cash = bop[spec.liquidity];
+    let cash_depletion = withdrawals.min(available_cash);
+    let shortfall = withdrawals - cash_depletion;
+    let mut ptf1 = bop;
+    ptf1[spec.liquidity] -= cash_depletion;
+    ptf1[spec.shortfall] -= shortfall;
+    let mut ptf2 = ptf1;
+    rebalance(&mut ptf2, rebalance_mix)?;
+    let value_before_returns = total(&ptf2);
+    let mut ptf3 = ptf2;
+    for asset in 0..spec.n_assets {
+        ptf3[asset] *= 1.0 + returns[asset];
+    }
+    let gain = total(&ptf3) - value_before_returns;
+    let ptf5 = if gain >= 0.0 {
+        let replenishment = (spec.cash_buffer - ptf3[spec.liquidity]).min(gain);
+        let mut ptf4 = ptf3;
+        ptf4[spec.liquidity] += replenishment;
+        ptf4[spec.replenishment] -= replenishment;
+        let mut ptf5 = ptf4;
+        rebalance(&mut ptf5, rebalance_mix)?;
+        ptf5
+    } else {
+        ptf3
+    };
+    let end_value = total(&ptf5);
+    lines.copy_from_slice(&ptf5);
+    Ok(end_value)
+}
+
+struct Candidate {
+    mix: Vec<(usize, f64)>,
+    rebalance_mix: Vec<(usize, f64)>,
+    overlay: Vec<f64>,
+}
+
+fn parse_candidates(data: &[u8], spec: &Spec) -> Result<Vec<Candidate>, String> {
+    let mut reader = Reader::new(data);
+    let n = reader.u32()? as usize;
+    if n == 0 {
+        return Err("at least one candidate is required".to_string());
+    }
+    if n > 4096 {
+        return Err("too many candidates".to_string());
+    }
+    let rebalance_ids: HashSet<usize> = spec.rebalance_mix.iter().map(|(index, _)| *index).collect();
+    let mut candidates = Vec::with_capacity(n);
+    for _ in 0..n {
+        let n_mix = reader.u32()? as usize;
+        let (mix, rebalance_mix) = if n_mix == 0 {
+            (spec.mix.clone(), spec.rebalance_mix.clone())
+        } else {
+            if n_mix > spec.n_assets {
+                return Err("candidate mix is too long".to_string());
+            }
+            let mut mix = Vec::with_capacity(n_mix);
+            for _ in 0..n_mix {
+                let index = checked_index(reader.u32()?, spec.n_assets, "candidate mix")?;
+                let weight = reader.f64()?;
+                mix.push((index, weight));
+            }
+            let rebalance_mix = mix
+                .iter()
+                .filter(|(index, _)| rebalance_ids.contains(index))
+                .cloned()
+                .collect();
+            (mix, rebalance_mix)
+        };
+        let mut overlay = Vec::with_capacity(spec.n_years);
+        for _ in 0..spec.n_years {
+            overlay.push(reader.f64()?);
+        }
+        candidates.push(Candidate {
+            mix,
+            rebalance_mix,
+            overlay,
+        });
+    }
+    if reader.at != reader.data.len() {
+        return Err("candidates have trailing bytes".to_string());
+    }
+    Ok(candidates)
+}
+
+/// Score many mixes and/or flow overlays on one shared return draw.
+/// Returns `n_candidates * n_projections` ending NAVs, candidate-major.
+pub fn run_packed_candidates(spec_data: &[u8], candidate_data: &[u8]) -> Result<Vec<f64>, String> {
+    let spec = parse_spec(spec_data)?;
+    let candidates = parse_candidates(candidate_data, &spec)?;
+    let n_cand = candidates.len();
+    let mut endings = vec![0.0; n_cand * spec.n_projections];
+    for projection in 0..spec.n_projections {
+        let yearly = draw_projection_returns(&spec, projection);
+        let base_flows = flows_for(&spec, projection);
+        for (which, candidate) in candidates.iter().enumerate() {
+            let mut lines = starting_portfolio_with(&spec, &candidate.mix)?;
+            let mut end = 0.0;
+            for period in 1..=spec.n_years {
+                let year = period - 1;
+                let flow = base_flows[year] + candidate.overlay[year];
+                end = advance_year(
+                    &spec,
+                    &mut lines,
+                    period,
+                    flow,
+                    &yearly[year],
+                    &candidate.rebalance_mix,
+                )?;
+            }
+            endings[which * spec.n_projections + projection] = end;
+        }
+    }
+    Ok(endings)
 }
 
 // Get the flows for the given projection.
