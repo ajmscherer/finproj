@@ -390,7 +390,8 @@ class Portfolio:
             returns = {}
         for risk_class in returns:
             if risk_class in self.lines:
-                self.lines[risk_class] *= 1 + returns[risk_class]
+                # A sleeve cannot fall through zero: 1+r is floored at 0.
+                self.lines[risk_class] *= max(0.0, 1 + returns[risk_class])
 
     def growByPeriodMovement(self, movements=None):
         if movements is None:
@@ -427,7 +428,8 @@ class Portfolio:
         result = {}
         for risk_class in self.lines:
             rcv = self.lines[risk_class]
-            result[risk_class] = (f"{rcv:,.0f}", f"{rcv / tv:,.1%}")
+            share = 0.0 if tv == 0.0 else rcv / tv
+            result[risk_class] = (f"{rcv:,.0f}", f"{share:,.1%}")
         return result
 
     def getCompoStr(self, asset_names=None):
@@ -612,8 +614,10 @@ class Projection(Observable):
         v1 = self.ptf2.total_value()
 
         # investment income (correlated draws via Cholesky decomposition)
+        # Floor at -100% so observers match the 1+r floor in applyReturns.
         self.returns = {
-            k: v / 100.0 for k, v in self.correlated_returns.draw(period).items()
+            k: max(-1.0, v / 100.0)
+            for k, v in self.correlated_returns.draw(period).items()
         }
 
         # Apply returns
@@ -678,10 +682,9 @@ class StatisticalObserver(Observer):
             # reset data used for calculations of all moment
             self._reset_moment_data()
             v = self.quantity(observed, **params)
-            if v:
-                self.values.append(v)
-            else:
+            if v is None:
                 raise ValueError("Value not defined")
+            self.values.append(v)
 
     def mean(self):
         if "mean" not in self._mdata:
@@ -751,8 +754,7 @@ class NavFanObserver(Observer):
         if step != ps.EOP or period < 1 or period > self.max_year:
             return
         nav = observed.ptf_eop.total_value()
-        if nav:
-            self.values_by_year[period].append(nav)
+        self.values_by_year[period].append(nav)
 
     def years(self) -> list[int]:
         return list(range(1, self.max_year + 1))

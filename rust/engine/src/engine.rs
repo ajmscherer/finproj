@@ -371,6 +371,16 @@ fn starting_portfolio_with(spec: &Spec, mix: &[(usize, f64)]) -> Result<Vec<f64>
     Ok(lines)
 }
 
+/// Simple return as a decimal. A sleeve cannot fall through zero, so the
+/// annual draw is floored at -100%.
+fn floor_simple_return(r: f64) -> f64 {
+    r.max(-1.0)
+}
+
+fn grow_sleeve(balance: f64, r: f64) -> f64 {
+    balance * (1.0 + r).max(0.0)
+}
+
 /// One projection's yearly asset returns, same draws as `run_projection`.
 fn draw_projection_returns(spec: &Spec, projection: usize) -> Vec<Vec<f64>> {
     let id = spec.start_projection + projection + 1;
@@ -391,11 +401,11 @@ fn draw_projection_returns(spec: &Spec, projection: usize) -> Vec<Vec<f64>> {
             }
             let year = period - 1;
             let shock_scale = spec.sigma[asset][year];
-            returns[asset] = if shock_scale == 0.0 {
+            returns[asset] = floor_simple_return(if shock_scale == 0.0 {
                 spec.mu[asset][year] / 100.0
             } else {
                 (spec.mu[asset][year] + shock_scale * correlated) / 100.0
-            };
+            });
         }
         years.push(returns);
     }
@@ -426,7 +436,7 @@ fn advance_year(
     let value_before_returns = total(&ptf2);
     let mut ptf3 = ptf2;
     for asset in 0..spec.n_assets {
-        ptf3[asset] *= 1.0 + returns[asset];
+        ptf3[asset] = grow_sleeve(ptf3[asset], returns[asset]);
     }
     let gain = total(&ptf3) - value_before_returns;
     let ptf5 = if gain >= 0.0 {
@@ -655,15 +665,15 @@ fn run_projection(
             // Zero volatility is exactly mu. Shocks were already drawn, so the
             // stream shared with the other assets stays aligned.
             let shock_scale = spec.sigma[asset][year];
-            returns[asset] = if shock_scale == 0.0 {
+            returns[asset] = floor_simple_return(if shock_scale == 0.0 {
                 spec.mu[asset][year] / 100.0
             } else {
                 (spec.mu[asset][year] + shock_scale * correlated) / 100.0
-            };
+            });
         }
         let mut ptf3 = ptf2.clone();
         for asset in 0..n {
-            ptf3[asset] *= 1.0 + returns[asset];
+            ptf3[asset] = grow_sleeve(ptf3[asset], returns[asset]);
         }
         let gain = total(&ptf3) - value_before_returns;
         let (ptf4, ptf5, cash_replenishment) = if gain >= 0.0 {
@@ -788,10 +798,21 @@ pub fn run_packed_with_progress(
 
 #[cfg(test)]
 mod tests {
-    use super::mix_seed;
+    use super::{floor_simple_return, grow_sleeve, mix_seed};
 
     #[test]
     fn mix_seed_matches_python() {
         assert_eq!(mix_seed(1, 1, 1), 3706301126960965570);
+    }
+
+    #[test]
+    fn simple_return_floors_at_minus_one() {
+        assert_eq!(floor_simple_return(-1.10), -1.0);
+        assert_eq!(floor_simple_return(-1.0), -1.0);
+        assert_eq!(floor_simple_return(-0.4), -0.4);
+        assert_eq!(floor_simple_return(0.2), 0.2);
+        assert_eq!(grow_sleeve(100_000.0, -1.10), 0.0);
+        assert_eq!(grow_sleeve(100_000.0, -0.5), 50_000.0);
+        assert!((grow_sleeve(100_000.0, 0.1) - 110_000.0).abs() < 1e-9);
     }
 }
