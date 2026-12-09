@@ -204,9 +204,44 @@ def _write_flat_parts(config: SimulationConfig) -> None:
             parts.add(simulation, audit)
 
 
+def _align_indexed(per_projection: list[list]) -> list[list]:
+    """Give every projection the same series slots.
+
+    A path that never draws a flow, or draws it from another year, keeps a
+    zero series in that slot. The inflation level is then applied uniformly.
+    """
+    from viva_adapter import IndexedFlow
+
+    keys: list[tuple[str, int]] = []
+    seen: set[tuple[str, int]] = set()
+    width = 0
+    for row in per_projection:
+        for series in row:
+            width = len(series.bases)
+            key = (series.name, int(series.start_index))
+            if key not in seen:
+                seen.add(key)
+                keys.append(key)
+    if not keys:
+        return per_projection
+    aligned: list[list] = []
+    for row in per_projection:
+        by_key = {(series.name, int(series.start_index)): series for series in row}
+        aligned.append(
+            [
+                by_key[key]
+                if key in by_key
+                else IndexedFlow(key[0], key[1], tuple(0.0 for _ in range(width)))
+                for key in keys
+            ]
+        )
+    return aligned
+
+
 def _share_indexed(per_projection: list[list]) -> list:
     if not per_projection or all(not row for row in per_projection):
         return []
+    per_projection = _align_indexed(per_projection)
 
     def signature(row: list) -> list[tuple]:
         return [(series.start_index, series.bases) for series in row]

@@ -22,8 +22,8 @@ from inv_proj_runner import (  # noqa: E402
     run_simulation_python,
     sync_config_with_catalog,
 )
-from rust_engine import _pack_spec, prepare_flows, rust_engine_available  # noqa: E402
-from viva_adapter import HAS_VIVA, VivaFlowEngine  # noqa: E402
+from rust_engine import _pack_spec, _share_indexed, prepare_flows, rust_engine_available  # noqa: E402
+from viva_adapter import HAS_VIVA, IndexedFlow, VivaFlowEngine  # noqa: E402
 
 
 def _quiet(config: SimulationConfig) -> SimulationConfig:
@@ -72,6 +72,25 @@ class VivaSplitTest(unittest.TestCase):
         drawn = engine.draw_flows(seed=1)
         self.assertEqual(drawn.indexed, ())
         self.assertEqual(drawn.flows, [5000.0, 5000.0, 5000.0])
+
+
+class IndexedLayoutTest(unittest.TestCase):
+    def test_a_path_without_the_flow_keeps_a_zero_series(self) -> None:
+        pension = IndexedFlow("pension", 0, (1000.0, 1000.0, 1000.0, 1000.0))
+        later = IndexedFlow("pension", 2, (0.0, 0.0, 800.0, 800.0))
+        shared = _share_indexed([[pension], [], [later]])
+        self.assertEqual([len(row) for row in shared], [2, 2, 2])
+        self.assertEqual(shared[1][0].bases, (0.0, 0.0, 0.0, 0.0))
+        self.assertEqual(shared[1][1].bases, (0.0, 0.0, 0.0, 0.0))
+        self.assertEqual(shared[2][0].bases, (0.0, 0.0, 0.0, 0.0))
+        self.assertEqual(shared[2][1].bases, (0.0, 0.0, 800.0, 800.0))
+        config = _quiet(SimulationConfig())
+        config.nb_projections = 3
+        config.inflation = InflationParams(mu=2.5, sigma=0.0, phi=0.0)
+        config.indexed_series = shared
+        flows = [[0.0, 0.0, 0.0, 0.0] for _ in range(3)]
+        spec = _pack_spec(config, flows, None, projection_count=3)
+        self.assertTrue(spec.startswith(b"FPR2"))
 
 
 class LevelTest(unittest.TestCase):
