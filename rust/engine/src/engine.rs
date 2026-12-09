@@ -13,6 +13,13 @@
 //! then `u32` flow mode (`0` = one shared vector of `years` f64s,
 //! `1` = `projections * years` f64s, projection by projection).
 //!
+//! `b"FPR2"` is the same prefix, then an inflation block: `f64` mu, `f64` sigma,
+//! `f64` phi, `u32` correlation count and pairs (`u32` asset, `f64` rho),
+//! `u32` series mode (`0` shared, `1` repeated per projection), `u32` series
+//! count, then each series as `i32` start index (0-based, negative if the
+//! stream began before the study) and `years` f64 base amounts. `FPR1` has
+//! no inflation block. Sigma of zero does not draw a shock.
+//!
 //! An optional trailer asks the engine to also write `output.csv` and
 //! `audit.txt`: `u32` name count, then each display name as `u32` byte
 //! length plus UTF-8, then `u32` append (`0` creates the files and writes
@@ -27,6 +34,7 @@ use std::os::raw::c_void;
 use crate::py_random::PyRandom;
 
 const STREAM_RETURNS: u64 = 1;
+const STREAM_INFLATION: u64 = 3;
 const MAX_CELLS: usize = 50_000_000;
 
 pub fn mix_seed(master: u64, stream: u64, projection_id: u64) -> u64 {
@@ -59,10 +67,28 @@ struct Spec {
     /// `None` means one shared schedule lives in `flows`.
     per_projection_flows: bool,
     flows: Vec<f64>,
+    inflation: Option<InflationBlock>,
     names: Vec<String>,
     csv_path: Option<String>,
     audit_path: Option<String>,
     append_outputs: bool,
+}
+
+struct IndexedSeries {
+    start_index: i32,
+    bases: Vec<f64>,
+}
+
+struct InflationBlock {
+    mu: f64,
+    sigma: f64,
+    phi: f64,
+    sigma_eps: f64,
+    correlated: bool,
+    joint: Vec<Vec<f64>>,
+    per_projection: bool,
+    n_series: usize,
+    series: Vec<IndexedSeries>,
 }
 
 struct Reader<'a> {
@@ -90,6 +116,14 @@ impl<'a> Reader<'a> {
 
     fn u8(&mut self) -> Result<u8, String> {
         Ok(self.take(1)?[0])
+    }
+
+    fn i32(&mut self) -> Result<i32, String> {
+        let bytes: [u8; 4] = self
+            .take(4)?
+            .try_into()
+            .map_err(|_| "truncated spec".to_string())?;
+        Ok(i32::from_le_bytes(bytes))
     }
 
     fn u32(&mut self) -> Result<u32, String> {
@@ -160,9 +194,10 @@ fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, String> {
 }
 
 fn parse_spec(data: &[u8]) -> Result<Spec, String> {
-    if data.len() < 4 || &data[..4] != b"FPR1" {
+    if data.len() < 4 || (&data[..4] != b"FPR1" && &data[..4] != b"FPR2") {
         return Err("unrecognized engine spec".to_string());
     }
+    let fpr2 = &data[..4] == b"FPR2";
     let mut reader = Reader::new(&data[4..]);
     let n_assets = reader.u32()? as usize;
     let n_years = reader.u32()? as usize;
@@ -270,6 +305,11 @@ fn parse_spec(data: &[u8]) -> Result<Spec, String> {
     for _ in 0..n_flows {
         flows.push(reader.f64()?);
     }
+    let inflation = if fpr2 {
+        Some(parse_inflation(&mut reader, &matrix, n_assets, n_years, n_projections)?)
+    } else {
+        None
+    };
     let (names, csv_path, audit_path, append_outputs) = if reader.at == reader.data.len() {
         (Vec::new(), None, None, false)
     } else {
@@ -316,11 +356,144 @@ fn parse_spec(data: &[u8]) -> Result<Spec, String> {
         cholesky,
         per_projection_flows,
         flows,
+        inflation,
         names,
         csv_path,
         audit_path,
         append_outputs,
     })
+}
+
+fn parse_inflation(
+    reader: &mut Reader<'_>,
+    asset_corr: &[Vec<f64>],
+    n_assets: usize,
+    n_years: usize,
+    n_projections: usize,
+) -> Result<InflationBlock, String> {
+    let mu = reader.f64()?;
+    let sigma = reader.f64()?;
+    let phi = reader.f64()?;
+    if sigma < 0.0 {
+        return Err("inflation sigma must be zero or positive".to_string());
+    }
+    if phi.abs() >= 1.0 {
+        return Err("inflation memory must be between -1 and 1, not including the ends".to_string());
+    }
+    let n_rho = reader.u32()? as usize;
+    let mut rhos = vec![0.0; n_assets];
+    for _ in 0..n_rho {
+        let asset = checked_index(reader.u32()?, n_assets, "inflation correlation")?;
+        let rho = reader.f64()?;
+        if !(-1.0..=1.0).contains(&rho) {
+            return Err("inflation correlation must be from -1 to 1".to_string());
+        }
+        rhos[asset] = rho;
+    }
+    let correlated = sigma > 0.0 && rhos.iter().any(|rho| *rho != 0.0);
+    let joint = if correlated {
+        // Inflation is first so its shock can move the asset returns.
+        // A lower-triangular factor with inflation last would leave those
+        // returns on the old path.
+        let width = n_assets + 1;
+        let mut widened = vec![vec![0.0; width]; width];
+        widened[0][0] = 1.0;
+        for i in 0..n_assets {
+            for j in 0..n_assets {
+                widened[i + 1][j + 1] = asset_corr[i][j];
+            }
+            widened[0][i + 1] = rhos[i];
+            widened[i + 1][0] = rhos[i];
+        }
+        cholesky(&widened)?
+    } else {
+        Vec::new()
+    };
+    let per_projection = match reader.u32()? {
+        0 => false,
+        1 => true,
+        other => return Err(format!("unknown inflation series mode {other}")),
+    };
+    let n_series = reader.u32()? as usize;
+    let blocks = if per_projection {
+        n_projections * n_series
+    } else {
+        n_series
+    };
+    let mut series = Vec::with_capacity(blocks);
+    for _ in 0..blocks {
+        let start_index = reader.i32()?;
+        let mut bases = Vec::with_capacity(n_years);
+        for _ in 0..n_years {
+            bases.push(reader.f64()?);
+        }
+        series.push(IndexedSeries { start_index, bases });
+    }
+    let sigma_eps = if sigma == 0.0 {
+        0.0
+    } else {
+        sigma * (1.0 - phi * phi).sqrt()
+    };
+    Ok(InflationBlock {
+        mu,
+        sigma,
+        phi,
+        sigma_eps,
+        correlated,
+        joint,
+        per_projection,
+        n_series,
+        series,
+    })
+}
+
+fn series_slice(block: &InflationBlock, projection: usize) -> &[IndexedSeries] {
+    if block.per_projection {
+        let start = projection * block.n_series;
+        &block.series[start..start + block.n_series]
+    } else {
+        &block.series
+    }
+}
+
+fn series_level(start_index: i32, year: i32, pi: &[f64], mu: f64) -> f64 {
+    if year <= start_index {
+        return 1.0;
+    }
+    let mut level = 1.0;
+    let mut step = start_index;
+    while step < year {
+        let rate = if step >= 0 {
+            pi.get(step as usize).copied().unwrap_or(mu)
+        } else {
+            mu
+        };
+        level *= 1.0 + rate / 100.0;
+        step += 1;
+    }
+    level
+}
+
+fn indexed_cash(spec: &Spec, projection: usize, year: usize, pi: &[f64]) -> f64 {
+    let Some(block) = spec.inflation.as_ref() else {
+        return 0.0;
+    };
+    let mut extra = 0.0;
+    for series in series_slice(block, projection) {
+        let base = series.bases[year];
+        if base != 0.0 {
+            extra += base * series_level(series.start_index, year as i32, pi, block.mu);
+        }
+    }
+    extra
+}
+
+fn joint_factor(joint: &[Vec<f64>], row: usize, z: &[f64], z_inf: f64) -> f64 {
+    let mut acc = joint[row][0] * z_inf;
+    for (col, shock) in z.iter().enumerate() {
+        acc += joint[row][col + 1] * shock;
+    }
+    acc
 }
 
 fn total(lines: &[f64]) -> f64 {
@@ -381,35 +554,76 @@ fn grow_sleeve(balance: f64, r: f64) -> f64 {
     balance * (1.0 + r).max(0.0)
 }
 
-/// One projection's yearly asset returns, same draws as `run_projection`.
-fn draw_projection_returns(spec: &Spec, projection: usize) -> Vec<Vec<f64>> {
-    let id = spec.start_projection + projection + 1;
-    let seed = mix_seed(spec.rng_seed, STREAM_RETURNS, id as u64);
-    let mut rng = PyRandom::seed_u64(seed);
+/// Asset returns for one year, and the inflation rate recorded this year.
+/// With no inflation block this draws exactly `n_assets` normals, as before.
+fn draw_year(
+    spec: &Spec,
+    year: usize,
+    rng: &mut PyRandom,
+    infl_rng: &mut PyRandom,
+    prev_pi: f64,
+) -> (Vec<f64>, f64) {
     let n = spec.n_assets;
-    let mut years = Vec::with_capacity(spec.n_years);
     let mut z = vec![0.0; n];
-    for period in 1..=spec.n_years {
-        for shock in &mut z {
-            *shock = rng.gauss(0.0, 1.0);
-        }
-        let mut returns = vec![0.0; n];
-        for asset in 0..n {
+    for shock in &mut z {
+        *shock = rng.gauss(0.0, 1.0);
+    }
+    let z_inf = spec
+        .inflation
+        .as_ref()
+        .filter(|block| block.sigma > 0.0)
+        .map(|_| infl_rng.gauss(0.0, 1.0));
+    let mut returns = vec![0.0; n];
+    for asset in 0..n {
+        let correlated = if let Some(block) = spec.inflation.as_ref().filter(|block| block.correlated)
+        {
+            joint_factor(&block.joint, asset + 1, &z, z_inf.expect("inflation shock"))
+        } else {
             let mut correlated = 0.0;
             for (source, shock) in z.iter().enumerate() {
                 correlated += spec.cholesky[asset][source] * shock;
             }
-            let year = period - 1;
-            let shock_scale = spec.sigma[asset][year];
-            returns[asset] = floor_simple_return(if shock_scale == 0.0 {
-                spec.mu[asset][year] / 100.0
-            } else {
-                (spec.mu[asset][year] + shock_scale * correlated) / 100.0
-            });
-        }
-        years.push(returns);
+            correlated
+        };
+        let shock_scale = spec.sigma[asset][year];
+        returns[asset] = floor_simple_return(if shock_scale == 0.0 {
+            spec.mu[asset][year] / 100.0
+        } else {
+            (spec.mu[asset][year] + shock_scale * correlated) / 100.0
+        });
     }
-    years
+    let pi = match spec.inflation.as_ref() {
+        None => prev_pi,
+        Some(block) if block.sigma == 0.0 => block.mu,
+        Some(block) => {
+            let innov = if block.correlated {
+                joint_factor(&block.joint, 0, &z, z_inf.expect("inflation shock"))
+            } else {
+                z_inf.expect("inflation shock")
+            };
+            (block.mu + block.phi * (prev_pi - block.mu) + block.sigma_eps * innov).max(-100.0)
+        }
+    };
+    (returns, pi)
+}
+
+/// One projection's yearly asset returns and inflation path.
+fn draw_projection_returns(spec: &Spec, projection: usize) -> (Vec<Vec<f64>>, Vec<f64>) {
+    let id = spec.start_projection + projection + 1;
+    let seed = mix_seed(spec.rng_seed, STREAM_RETURNS, id as u64);
+    let mut rng = PyRandom::seed_u64(seed);
+    let infl_seed = mix_seed(spec.rng_seed, STREAM_INFLATION, id as u64);
+    let mut infl_rng = PyRandom::seed_u64(infl_seed);
+    let mut years = Vec::with_capacity(spec.n_years);
+    let mut pi = Vec::with_capacity(spec.n_years);
+    let mut prev = spec.inflation.as_ref().map(|block| block.mu).unwrap_or(0.0);
+    for year in 0..spec.n_years {
+        let (returns, next_pi) = draw_year(spec, year, &mut rng, &mut infl_rng, prev);
+        prev = next_pi;
+        years.push(returns);
+        pi.push(next_pi);
+    }
+    (years, pi)
 }
 
 /// One year of portfolio math, no CSV. `flow` is spec flow plus overlay.
@@ -517,14 +731,16 @@ pub fn run_packed_candidates(spec_data: &[u8], candidate_data: &[u8]) -> Result<
     let n_cand = candidates.len();
     let mut endings = vec![0.0; n_cand * spec.n_projections];
     for projection in 0..spec.n_projections {
-        let yearly = draw_projection_returns(&spec, projection);
+        let (yearly, pi) = draw_projection_returns(&spec, projection);
         let base_flows = flows_for(&spec, projection);
         for (which, candidate) in candidates.iter().enumerate() {
             let mut lines = starting_portfolio_with(&spec, &candidate.mix)?;
             let mut end = 0.0;
             for period in 1..=spec.n_years {
                 let year = period - 1;
-                let flow = base_flows[year] + candidate.overlay[year];
+                let flow = base_flows[year]
+                    + indexed_cash(&spec, projection, year, &pi[..year])
+                    + candidate.overlay[year];
                 end = advance_year(
                     &spec,
                     &mut lines,
@@ -624,20 +840,22 @@ fn run_projection(
     let names = outputs.names.clone();
     let seed = mix_seed(spec.rng_seed, STREAM_RETURNS, id as u64);
     let mut rng = PyRandom::seed_u64(seed);
+    let infl_seed = mix_seed(spec.rng_seed, STREAM_INFLATION, id as u64);
+    let mut infl_rng = PyRandom::seed_u64(infl_seed);
+    let mut prev_pi = spec.inflation.as_ref().map(|block| block.mu).unwrap_or(0.0);
+    let mut pi_hist: Vec<f64> = Vec::with_capacity(spec.n_years);
     let mut lines = starting_portfolio(spec)?;
     if let Some(audit) = outputs.audit.as_mut() {
         write_audit_portfolio(audit, id, 0, &names, &lines)?;
     }
     let flows = flows_for(spec, projection);
     let n = spec.n_assets;
-    let mut z = vec![0.0; n];
-    let mut returns = vec![0.0; n];
     let mut nav = Vec::with_capacity(spec.n_years);
     let record = outputs.csv.is_some();
 
     // Iterate over each year of the projection.
     for period in 1..=spec.n_years {
-        let flow = flows[period - 1];
+        let flow = flows[period - 1] + indexed_cash(spec, projection, period - 1, &pi_hist);
         let contributions = flow.max(0.0);
         let withdrawals = (-flow).max(0.0);
         let mut bop = lines.clone();
@@ -653,24 +871,10 @@ fn run_projection(
         rebalance(&mut ptf2, &spec.rebalance_mix)?;
         let value_before_returns = total(&ptf2);
 
-        for shock in &mut z {
-            *shock = rng.gauss(0.0, 1.0);
-        }
-        for asset in 0..n {
-            let mut correlated = 0.0;
-            for (source, shock) in z.iter().enumerate() {
-                correlated += spec.cholesky[asset][source] * shock;
-            }
-            let year = period - 1;
-            // Zero volatility is exactly mu. Shocks were already drawn, so the
-            // stream shared with the other assets stays aligned.
-            let shock_scale = spec.sigma[asset][year];
-            returns[asset] = floor_simple_return(if shock_scale == 0.0 {
-                spec.mu[asset][year] / 100.0
-            } else {
-                (spec.mu[asset][year] + shock_scale * correlated) / 100.0
-            });
-        }
+        let year = period - 1;
+        let (returns, next_pi) = draw_year(spec, year, &mut rng, &mut infl_rng, prev_pi);
+        prev_pi = next_pi;
+        pi_hist.push(next_pi);
         let mut ptf3 = ptf2.clone();
         for asset in 0..n {
             ptf3[asset] = grow_sleeve(ptf3[asset], returns[asset]);

@@ -144,6 +144,9 @@ class _Packer:
     def u64(self, value: int) -> None:
         self._buf.extend(struct.pack("<Q", int(value) & 0xFFFFFFFFFFFFFFFF))
 
+    def i32(self, value: int) -> None:
+        self._buf.extend(struct.pack("<i", int(value)))
+
     def f64(self, value: float) -> None:
         self._buf.extend(struct.pack("<d", float(value)))
 
@@ -201,6 +204,19 @@ def _write_flat_parts(config: SimulationConfig) -> None:
             parts.add(simulation, audit)
 
 
+def _share_indexed(per_projection: list[list]) -> list:
+    if not per_projection or all(not row for row in per_projection):
+        return []
+
+    def signature(row: list) -> list[tuple]:
+        return [(series.start_index, series.bases) for series in row]
+
+    first = signature(per_projection[0])
+    if all(signature(row) == first for row in per_projection):
+        return list(per_projection[0])
+    return per_projection
+
+
 def _flow_matrix(config: SimulationConfig) -> list[list[float]] | None:
     """Per-projection flows when a custom Viva program is present.
 
@@ -211,12 +227,15 @@ def _flow_matrix(config: SimulationConfig) -> list[list[float]] | None:
         return None
     engine = _build_flow_engine(config)
     matrix: list[list[float]] = []
+    indexed_rows: list[list] = []
     with FlowPartsWriter(config.output_dir / "flows.csv") as parts:
         for projection in range(int(config.nb_projections)):
             seed = mix_seed(config.rng_seed, STREAM_VIVA, projection + 1)
             drawn = engine.draw_flows(seed=seed)
             matrix.append(list(drawn.flows))
+            indexed_rows.append(list(drawn.indexed))
             parts.add(projection + 1, drawn.audit)
+    config.indexed_series = _share_indexed(indexed_rows)
     return matrix
 
 
@@ -225,6 +244,7 @@ def prepare_flows(config: SimulationConfig) -> list[float] | list[list[float]]:
     matrix = _flow_matrix(config)
     if matrix is not None:
         return matrix
+    config.indexed_series = []
     _write_flat_parts(config)
     return _flat_flows(config)
 
@@ -249,7 +269,13 @@ def _pack_spec(
 
     pack = _Packer()
     count = int(config.nb_projections if projection_count is None else projection_count)
-    pack.bytes(b"FPR1")
+    indexed = _indexed_for_slice(config, start_projection, count)
+    from inflation import needs_inflation_block, validate_inflation
+
+    params = config.inflation
+    if params is not None:
+        validate_inflation(params)
+    pack.bytes(b"FPR2" if needs_inflation_block(params, indexed) else b"FPR1")
     pack.u32(len(asset_ids))
     pack.u32(config.max_year)
     pack.u32(count)
@@ -312,6 +338,9 @@ def _pack_spec(
         for value in shared:
             pack.f64(value)
 
+    if needs_inflation_block(params, indexed):
+        _pack_inflation(pack, config, index, indexed, params)
+
     if outputs is not None:
         name_map = config.asset_catalog.name_map()
         asset_ids = list(config.risk_param.keys())
@@ -323,6 +352,49 @@ def _pack_spec(
         pack.text(str(csv_path))
         pack.text(str(audit_path))
     return pack.finish()
+
+
+def _indexed_for_slice(config: SimulationConfig, start: int, count: int) -> list:
+    series = config.indexed_series or []
+    if not series:
+        return []
+    if isinstance(series[0], list):
+        return series[start : start + count]
+    return series
+
+
+def _pack_inflation(pack: _Packer, config: SimulationConfig, index: dict[str, int], indexed: list, params) -> None:
+    mu = 0.0 if params is None else float(params.mu)
+    sigma = 0.0 if params is None else float(params.sigma)
+    phi = 0.0 if params is None else float(params.phi)
+    pack.f64(mu)
+    pack.f64(sigma)
+    pack.f64(phi)
+    pairs = []
+    if params is not None:
+        for asset_id, rho in params.correlations.items():
+            if asset_id not in index or float(rho) == 0.0:
+                continue
+            pairs.append((index[asset_id], float(rho)))
+    pack.u32(len(pairs))
+    for asset_index, rho in pairs:
+        pack.u32(asset_index)
+        pack.f64(rho)
+    per_projection = bool(indexed) and isinstance(indexed[0], list)
+    pack.u32(1 if per_projection else 0)
+    rows = indexed if per_projection else [indexed]
+    n_series = len(rows[0]) if rows and rows[0] else 0
+    if per_projection and any(len(row) != n_series for row in rows):
+        raise ValueError("inflation series differ in count across projections")
+    pack.u32(n_series)
+    years = int(config.max_year)
+    for row in rows:
+        for series in row:
+            if len(series.bases) != years:
+                raise ValueError("an inflation series does not match the horizon")
+            pack.i32(int(series.start_index))
+            for value in series.bases:
+                pack.f64(value)
 
 
 def _call_engine(

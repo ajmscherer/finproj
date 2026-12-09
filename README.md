@@ -21,6 +21,7 @@
 - Flexible input assumptions: expected returns, volatility, initial capital, contributions and withdrawals (with optional period ranges), cash buffer, horizon, and projection count
 - **Customizable asset classes** — rename, add, or remove optional investable assets; four core classes are always present (Cash, Money Market, Bonds, Stocks)
 - **Customizable flows through [Viva](https://github.com/ajmscherer/viva) integration** — user can define their own flows in the **Additional flows** editor, validate syntax, and save programs in assumptions JSON
+- **Optional inflation for indexed cash flows** — a repeating flow can say `with inflation`. The engine grows that payment from its written amount. Asset averages are used as stored. `rising 2% per year` is applied by Viva before the run. Library runs set this on `SimulationConfig`
 - **Save and load assumptions** as JSON files from the GUI sidebar
 - Correlated asset-class returns via Cholesky decomposition of a user-defined correlation matrix
 - Generates thousands of projections (default: 2,000 projections over 15 years)
@@ -110,6 +111,7 @@ For additional charts and the scenario navigator, refresh `output/finproj.xlsx` 
 - Edit `DEFAULT_RISK_MIX_PRESETS` for the `safe`, `moderate`, and `performance` allocation presets.
 - Edit `DEFAULT_RISK_PARAM` for expected return (`mu`) and volatility (`sigma`) per asset id.
 - Edit `DEFAULT_RISK_CORRELATION` for pairwise correlations between asset ids.
+- Optional `inflation` on `SimulationConfig`: long-run rate `mu`, range `sigma`, persistence `phi` (from −1 to 1, excluding both ends), and correlations from an asset id to a number from −1 to 1. `contributions_with_inflation` and `withdrawals_with_inflation` mark the standard contribution and withdrawal. A flow in `viva_source` can say `with inflation`.
 
 #### Asset classes
 
@@ -133,7 +135,8 @@ The amount parser accepts shorthand values such as `40k`, `1M`, and `2.5B`, so y
 - `code/inv_proj.py` — Core simulation logic and classes
 - `code/asset_classes.py` — Asset catalog: required/optional classes, roles, add/rename/remove
 - `code/assumptions.py` — Save/load scenario assumptions as JSON (used by the GUI)
-- `code/viva_adapter.py` — `VivaFlowEngine` adapter: builds Viva engine, `draw_flows(seed)` → per-year net flows and audit by flow name
+- `code/inflation.py` — Inflation path, persistence, and scaling of indexed cash flows
+- `code/viva_adapter.py` — `VivaFlowEngine` adapter: builds Viva engine, `draw_flows(seed)` → per-year net flows and audit by flow name. Flows marked `with inflation` stay as base amounts
 - `code/viva_summary.py` — Parse and summarize Viva programs for the GUI (lives, events, flows)
 - `code/inv_proj_runner.py` — Shared simulation configuration, Viva program composition, and runner (used by CLI and GUI)
 - `code/inv_proj_run.py` — Command-line entry point
@@ -152,6 +155,7 @@ The amount parser accepts shorthand values such as `40k`, `1M`, and `2.5B`, so y
 - `tests/test_asset_classes.py` — Tests for the asset catalog
 - `tests/test_assumptions.py` — Tests for assumptions save/load and config round-trip
 - `tests/test_viva_flow_engine.py` — Tests for Viva flow engine and program summarization
+- `tests/test_inflation.py` — Tests for the inflation path and indexed cash flows
 
 ## How It Works
 
@@ -167,6 +171,8 @@ Each Monte Carlo run (`Projection` class) starts with an initial capital, splits
 - Applies those returns and optionally replenishes the cash buffer from gains (typically from Bonds).
 
 Cash flows come from Viva: flat contributions and withdrawals from the config are compiled into a Viva program together with any **Additional flows** DSL. Each projection draws its own flow path (`draw_flows(seed=projection_id)`), so probabilistic life events can vary across runs while staying deterministic for a given seed.
+
+A flow marked `with inflation` keeps its written amount. Each projection draws an inflation path that starts at the long-run rate, carries a share of last year's gap when persistence is set, and adds a shock when the range is above zero. The rate can fall below zero and stops at −100%. In the series' first year the level is 1. Later years compound the path onto the base. Asset returns use the averages and ranges stored for each asset. A correlation with an asset can move that asset, scaled by the asset's own range. A range of zero leaves the asset on its average. The Rust engine reads this as an `FPR2` block. A study with no indexed flow and a fixed inflation rate stays on `FPR1`.
 
 `code/inv_proj_runner.py` holds the default configuration; `code/inv_proj_run.py` runs it from the command line. Defaults use **2,000 projections** over **15 years** with a diversified "performance" mix (e.g., 40% Stocks, 30% Bonds, 20% Real Estate, plus smaller allocations to Crypto and Precious Metals). The projection loop runs in the Rust engine (`rust/engine`). It fills the NAV statistics and the fan chart, and it writes `output/output.csv` and `output/audit.txt`. Asset display names appear in the CSV; ids are used internally.
 

@@ -28,6 +28,7 @@ from typing import Any
 
 from asset_classes import AssetCatalog, default_asset_catalog
 from inv_proj import (
+    STREAM_INFLATION,
     STREAM_VIVA,
     AuditObserver,
     CSV_Observer,
@@ -110,6 +111,12 @@ class SimulationConfig:
     withdrawals_from_period: int = 1
     withdrawals_to_period: int = 15
     rng_seed: int = 1
+    inflation: object | None = None
+    indexed_series: list = field(default_factory=list)
+    contributions_with_inflation: bool = False
+    contributions_rising: float | None = None
+    withdrawals_with_inflation: bool = False
+    withdrawals_rising: float | None = None
 
 
 @dataclass
@@ -315,6 +322,16 @@ def _clamp_period_range(from_period: int, to_period: int, max_year: int) -> tupl
     return from_p, to_p
 
 
+def _growth_clause(with_inflation: bool, rising: float | None) -> str:
+    if with_inflation and rising is not None:
+        raise ValueError("a flow uses either inflation or a fixed growth rate")
+    if with_inflation:
+        return ", with inflation"
+    if rising is not None:
+        return f", rising {rising:g}% per year"
+    return ""
+
+
 def _compose_flow_engine_source(config: SimulationConfig) -> str:
     """Build a Viva program from flat flows, period ranges, and optional extra source."""
     lines: list[str] = []
@@ -330,6 +347,7 @@ def _compose_flow_engine_source(config: SimulationConfig) -> str:
             f"{config.contributions.strip()} per year, "
             f"from year {from_p}, "
             f"to year {to_p}"
+            + _growth_clause(config.contributions_with_inflation, config.contributions_rising)
         )
 
     if _positive_amount(config.withdrawals) > 0:
@@ -344,6 +362,7 @@ def _compose_flow_engine_source(config: SimulationConfig) -> str:
             f"-{withdrawal_amount} per year, "
             f"from year {from_p}, "
             f"to year {to_p}"
+            + _growth_clause(config.withdrawals_with_inflation, config.withdrawals_rising)
         )
 
     extra = (config.viva_source or "").strip()
@@ -415,6 +434,35 @@ class PythonSimulationJob:
             self.simulation, config, self._audit_out
         )
 
+    def _flows_for_path(self, index: int, flow_structure) -> list[float]:
+        from inflation import joint_cholesky, scaled_flows, validate_inflation
+
+        params = self.config.inflation
+        indexed = list(flow_structure.indexed)
+        if params is None and not indexed:
+            self.simulation.correlated_returns.clear_joint()
+            return list(flow_structure.flows)
+        if params is not None:
+            validate_inflation(params)
+        asset_ids = list(self.config.risk_param.keys())
+        projection_id = index + 1
+        if params is not None and params.correlated():
+            self.simulation.correlated_returns.use_joint(
+                joint_cholesky(asset_ids, self.config.risk_correlation, params),
+                mix_seed(self.config.rng_seed, STREAM_INFLATION, projection_id),
+            )
+        else:
+            self.simulation.correlated_returns.clear_joint()
+        return scaled_flows(
+            list(flow_structure.flows),
+            indexed,
+            params,
+            rng_seed=self.config.rng_seed,
+            projection_id=projection_id,
+            asset_ids=asset_ids,
+            asset_correlation=self.config.risk_correlation,
+        )
+
     def run_batch(
         self,
         batch_size: int,
@@ -431,7 +479,7 @@ class PythonSimulationJob:
                 flow_structure = self.engine.draw_flows(
                     seed=mix_seed(self.config.rng_seed, STREAM_VIVA, idx + 1)
                 )
-                self.simulation.set_flows(flow_structure.flows)
+                self.simulation.set_flows(self._flows_for_path(idx, flow_structure))
             else:
                 self.simulation.set_flows(self.flows0)
             self.simulation.run(idx + 1)

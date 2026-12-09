@@ -27,6 +27,7 @@ from enum import Enum
 # Independent RNG streams mixed into the master seed (not PYTHONHASHSEED).
 STREAM_RETURNS = 1
 STREAM_VIVA = 2
+STREAM_INFLATION = 3
 
 
 def mix_seed(master: int, stream: int, projection_id: int) -> int:
@@ -247,9 +248,20 @@ class CorrelatedReturns:
 
         corr_matrix = build_correlation_matrix(self.risk_classes, correlations)
         self.cholesky = cholesky_decomposition(corr_matrix)
+        self._joint = None
+        self._infl_rng = None
 
     def seed(self, seed: int) -> None:
         self.rng.seed(int(seed))
+
+    def use_joint(self, joint, inflation_seed: int) -> None:
+        """Correlate returns with an inflation shock drawn on its own stream."""
+        self._joint = joint
+        self._infl_rng = random.Random(int(inflation_seed))
+
+    def clear_joint(self) -> None:
+        self._joint = None
+        self._infl_rng = None
 
     def draw(self, period):
         """
@@ -259,11 +271,19 @@ class CorrelatedReturns:
         """
         n = len(self.risk_classes)
         z = [self.rng.gauss(0, 1) for _ in range(n)]
+        if self._joint is not None and self._infl_rng is not None:
+            z = [self._infl_rng.gauss(0, 1), *z]
+            factor_row = 1
+            factor = self._joint
+        else:
+            factor_row = 0
+            factor = self.cholesky
         returns = {}
 
         for i, risk_class in enumerate(self.risk_classes):
             rv = self.risk_distrib[risk_class].distribution[period]
-            correlated_z = sum(self.cholesky[i][j] * z[j] for j in range(n))
+            row = i + factor_row
+            correlated_z = sum(factor[row][j] * z[j] for j in range(len(z)))
             # Zero volatility is exactly mu. The shock above is still drawn so
             # the other assets keep this random stream, and 0 * non-finite is avoided.
             if rv.sigma == 0.0:

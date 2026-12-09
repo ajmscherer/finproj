@@ -19,12 +19,22 @@ except ImportError:
 
 
 @dataclass(frozen=True)
+class IndexedFlow:
+    """Base amounts of one inflation-indexed stream. The engine applies the path."""
+
+    name: str
+    start_index: int
+    bases: tuple[float, ...]
+
+
+@dataclass(frozen=True)
 class FlowStructure:
     flows: list[float]
     audit: dict[str, list[float]]
     start_year: int
     horizon_years: int
     seed: int
+    indexed: tuple[IndexedFlow, ...] = ()
 
 
 class FlowEngine:
@@ -74,11 +84,14 @@ class VivaFlowEngine(FlowEngine):
         if len(currency) > 1:
             raise ValueError("Multiple currencies are not supported")
 
+        settled = [flow for flow in vflows if flow.get("index") != "inflation"]
+        indexed_rows = [flow for flow in vflows if flow.get("index") == "inflation"]
+
         flows = []
         for year in range(self.horizon_years):
             year_flows = [
                 flow[amoount_key]
-                for flow in vflows
+                for flow in settled
                 if flow[date_key].year == self.start_year + year
             ]
             flows.append(sum(year_flows))
@@ -97,8 +110,40 @@ class VivaFlowEngine(FlowEngine):
                     for flow in vflows
                     if flow[date_key].year == self.start_year + year
                     and flow[name_key] == name
+                    and flow.get("index") != "inflation"
                 ]
                 audit[name].append(sum(year_flows))
+            if name not in {row[name_key] for row in indexed_rows}:
+                continue
+            for year in range(self.horizon_years):
+                year_flows = [
+                    flow[amoount_key]
+                    for flow in indexed_rows
+                    if flow[date_key].year == self.start_year + year
+                    and flow[name_key] == name
+                ]
+                audit[name][year] += sum(year_flows)
+
+        grouped: dict[tuple[str, int], list[float]] = {}
+        for flow in indexed_rows:
+            series_start = int(flow.get("series_start", flow[date_key].year))
+            key = (flow[name_key], series_start)
+            bases = grouped.get(key)
+            if bases is None:
+                bases = [0.0] * self.horizon_years
+                grouped[key] = bases
+            index = flow[date_key].year - self.start_year
+            if 0 <= index < self.horizon_years:
+                bases[index] += flow[amoount_key]
+
+        indexed = tuple(
+            IndexedFlow(
+                name=name,
+                start_index=series_start - self.start_year,
+                bases=tuple(bases),
+            )
+            for (name, series_start), bases in grouped.items()
+        )
 
         flow_structure = FlowStructure(
             flows=flows,
@@ -106,6 +151,7 @@ class VivaFlowEngine(FlowEngine):
             start_year=self.start_year,
             horizon_years=self.horizon_years,
             seed=seed,
+            indexed=indexed,
         )
 
         return flow_structure
