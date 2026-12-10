@@ -546,6 +546,7 @@ class Projection(Observable):
             risk_distrib, correlations=correlations
         )
         self.nb_projections = nb_projections
+        self.wealth_rates: list[float] = [0.0] * nb_years
 
     def set_flows(self, flows: list[float]):
         if len(flows) != self.nb_years:
@@ -553,6 +554,13 @@ class Projection(Observable):
                 f"Number of flows ({len(flows)}) does not match number of years ({self.nb_years})"
             )
         self.flows = flows
+
+    def set_wealth_rates(self, rates: list[float]):
+        if len(rates) != self.nb_years:
+            raise ValueError(
+                f"Number of wealth rates ({len(rates)}) does not match number of years ({self.nb_years})"
+            )
+        self.wealth_rates = rates
 
     def run(self, id):
         """
@@ -601,7 +609,10 @@ class Projection(Observable):
 
         # retrieve period
         self.period = period
-        flow = self.flows[period - 1]
+        opening = self.ptf_eop.total_value()
+        rate = self.wealth_rates[period - 1] if self.wealth_rates else 0.0
+        wealth_dollars = 0.0 if opening <= 0.0 else opening * rate
+        flow = self.flows[period - 1] + wealth_dollars
         self.contributions = max(flow, 0)
         self.withdrawals = max(-flow, 0)
         contributions = self.contributions

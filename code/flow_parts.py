@@ -58,14 +58,24 @@ class FlowPartsWriter:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         self._file = path.open("w", encoding="utf-8", newline="\n")
-        self._file.write("simulation,period,name,value\n")
+        self._file.write("simulation,period,name,basis,value\n")
 
-    def add(self, simulation: int, audit: dict[str, list[float]]) -> None:
+    def add(
+        self,
+        simulation: int,
+        audit: dict[str, list[float]],
+        wealth: dict[str, list[float]] | None = None,
+    ) -> None:
         for name in ordered_names(audit):
             for period, value in enumerate(audit[name], start=1):
                 if value == 0:
                     continue
-                self._file.write(f"{simulation},{period},{_field(name)},{_amount(value)}\n")
+                self._file.write(f"{simulation},{period},{_field(name)},cash,{_amount(value)}\n")
+        for name, rates in (wealth or {}).items():
+            for period, value in enumerate(rates, start=1):
+                if value == 0:
+                    continue
+                self._file.write(f"{simulation},{period},{_field(name)},wealth,{_amount(value)}\n")
 
     def close(self) -> None:
         self._file.close()

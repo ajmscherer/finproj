@@ -26,10 +26,10 @@ class FlowPartsTest(unittest.TestCase):
         self.assertEqual(
             rows,
             [
-                "simulation,period,name,value",
-                "1,1,contributions,50000",
-                "1,2,contributions,50000",
-                "1,2,inheritance,1000000",
+                "simulation,period,name,basis,value",
+                "1,1,contributions,cash,50000",
+                "1,2,contributions,cash,50000",
+                "1,2,inheritance,cash,1000000",
             ],
         )
         self.assertEqual(sum(float(row.split(",")[-1]) for row in rows if row.startswith("1,2,")), 1_050_000.0)
@@ -46,13 +46,25 @@ class FlowPartsTest(unittest.TestCase):
         self.assertEqual(
             rows,
             [
-                "simulation,period,name,value",
-                "3,1,contributions,50000",
-                "3,2,contributions,50000",
-                "3,2,withdrawals,-20000",
+                "simulation,period,name,basis,value",
+                "3,1,contributions,cash,50000",
+                "3,2,contributions,cash,50000",
+                "3,2,withdrawals,cash,-20000",
             ],
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_named_parts_keep_a_wealth_fraction(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "flows.csv"
+            with FlowPartsWriter(path) as writer:
+                writer.add(1, {"contributions": [50_000.0]}, {"spend": [-0.04, 0.0]})
+            rows = path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            rows,
+            [
+                "simulation,period,name,basis,value",
+                "1,1,contributions,cash,50000",
+                "1,1,spend,wealth,-0.04",
+            ],
+        )

@@ -20,6 +20,14 @@
 //! stream began before the study) and `years` f64 base amounts. `FPR1` has
 //! no inflation block. Sigma of zero does not draw a shock.
 //!
+//! `b"FPR3"` is the same prefix, then `u32` inflation flag (`1` means the
+//! FPR2 inflation block follows, `0` means it does not), then a wealth-rate
+//! block: `u32` mode (`0` = one shared vector of `years` f64 fractions,
+//! `1` = `projections * years` fractions) and those fractions. A missing
+//! block is a rate of zero. The fraction applies to opening portfolio value,
+//! before that year's flows and returns. A non-positive opening value
+//! contributes zero.
+//!
 //! An optional trailer asks the engine to also write `output.csv` and
 //! `audit.txt`: `u32` name count, then each display name as `u32` byte
 //! length plus UTF-8, then `u32` append (`0` creates the files and writes
@@ -68,6 +76,9 @@ struct Spec {
     per_projection_flows: bool,
     flows: Vec<f64>,
     inflation: Option<InflationBlock>,
+    /// Empty means no percentage-of-wealth schedule.
+    per_projection_wealth: bool,
+    wealth_rates: Vec<f64>,
     names: Vec<String>,
     csv_path: Option<String>,
     audit_path: Option<String>,
@@ -194,9 +205,10 @@ fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, String> {
 }
 
 fn parse_spec(data: &[u8]) -> Result<Spec, String> {
-    if data.len() < 4 || (&data[..4] != b"FPR1" && &data[..4] != b"FPR2") {
+    if data.len() < 4 || (&data[..4] != b"FPR1" && &data[..4] != b"FPR2" && &data[..4] != b"FPR3") {
         return Err("unrecognized engine spec".to_string());
     }
+    let fpr3 = &data[..4] == b"FPR3";
     let fpr2 = &data[..4] == b"FPR2";
     let mut reader = Reader::new(&data[4..]);
     let n_assets = reader.u32()? as usize;
@@ -307,8 +319,19 @@ fn parse_spec(data: &[u8]) -> Result<Spec, String> {
     }
     let inflation = if fpr2 {
         Some(parse_inflation(&mut reader, &matrix, n_assets, n_years, n_projections)?)
+    } else if fpr3 {
+        match reader.u32()? {
+            0 => None,
+            1 => Some(parse_inflation(&mut reader, &matrix, n_assets, n_years, n_projections)?),
+            other => return Err(format!("unknown inflation flag {other}")),
+        }
     } else {
         None
+    };
+    let wealth = if fpr3 {
+        parse_wealth(&mut reader, n_years, n_projections)?
+    } else {
+        WealthBlock::default()
     };
     let (names, csv_path, audit_path, append_outputs) = if reader.at == reader.data.len() {
         (Vec::new(), None, None, false)
@@ -357,11 +380,69 @@ fn parse_spec(data: &[u8]) -> Result<Spec, String> {
         per_projection_flows,
         flows,
         inflation,
+        per_projection_wealth: wealth.per_projection,
+        wealth_rates: wealth.rates,
         names,
         csv_path,
         audit_path,
         append_outputs,
     })
+}
+
+struct WealthBlock {
+    per_projection: bool,
+    rates: Vec<f64>,
+}
+
+impl Default for WealthBlock {
+    fn default() -> Self {
+        Self {
+            per_projection: false,
+            rates: Vec::new(),
+        }
+    }
+}
+
+fn parse_wealth(
+    reader: &mut Reader<'_>,
+    n_years: usize,
+    n_projections: usize,
+) -> Result<WealthBlock, String> {
+    let per_projection = match reader.u32()? {
+        0 => false,
+        1 => true,
+        other => return Err(format!("unknown wealth rate mode {other}")),
+    };
+    let n_rates = if per_projection {
+        n_projections * n_years
+    } else {
+        n_years
+    };
+    let mut rates = Vec::with_capacity(n_rates);
+    for _ in 0..n_rates {
+        rates.push(reader.f64()?);
+    }
+    Ok(WealthBlock {
+        per_projection,
+        rates,
+    })
+}
+
+fn wealth_rate_for(spec: &Spec, projection: usize, year: usize) -> f64 {
+    if spec.wealth_rates.is_empty() {
+        return 0.0;
+    }
+    if spec.per_projection_wealth {
+        spec.wealth_rates[projection * spec.n_years + year]
+    } else {
+        spec.wealth_rates[year]
+    }
+}
+
+/// Dollar flow plus the percentage of opening value. A non-positive opening contributes nothing.
+fn apply_wealth(flow: f64, opening: f64, rate: f64) -> f64 {
+    let dollars = if opening <= 0.0 { 0.0 } else { opening * rate };
+    flow + dollars
 }
 
 fn parse_inflation(
@@ -627,14 +708,17 @@ fn draw_projection_returns(spec: &Spec, projection: usize) -> (Vec<Vec<f64>>, Ve
 }
 
 /// One year of portfolio math, no CSV. `flow` is spec flow plus overlay.
+/// `wealth_rate` is a fraction of the opening value, applied before flows.
 fn advance_year(
     spec: &Spec,
     lines: &mut [f64],
     _period: usize,
     flow: f64,
+    wealth_rate: f64,
     returns: &[f64],
     rebalance_mix: &[(usize, f64)],
 ) -> Result<f64, String> {
+    let flow = apply_wealth(flow, total(lines), wealth_rate);
     let contributions = flow.max(0.0);
     let withdrawals = (-flow).max(0.0);
     let mut bop = lines.to_vec();
@@ -746,6 +830,7 @@ pub fn run_packed_candidates(spec_data: &[u8], candidate_data: &[u8]) -> Result<
                     &mut lines,
                     period,
                     flow,
+                    wealth_rate_for(&spec, projection, year),
                     &yearly[year],
                     &candidate.rebalance_mix,
                 )?;
@@ -855,7 +940,8 @@ fn run_projection(
 
     // Iterate over each year of the projection.
     for period in 1..=spec.n_years {
-        let flow = flows[period - 1] + indexed_cash(spec, projection, period - 1, &pi_hist);
+        let dollar = flows[period - 1] + indexed_cash(spec, projection, period - 1, &pi_hist);
+        let flow = apply_wealth(dollar, total(&lines), wealth_rate_for(spec, projection, period - 1));
         let contributions = flow.max(0.0);
         let withdrawals = (-flow).max(0.0);
         let mut bop = lines.clone();

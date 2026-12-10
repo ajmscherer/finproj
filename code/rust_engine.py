@@ -252,25 +252,46 @@ def _share_indexed(per_projection: list[list]) -> list:
     return per_projection
 
 
+def _share_rates(per_projection: list[list[float]]) -> list:
+    """One shared schedule when every draw agrees, otherwise one row per draw."""
+    if not per_projection:
+        return []
+    if all(all(value == 0.0 for value in row) for row in per_projection):
+        return []
+    first = per_projection[0]
+    if all(row == first for row in per_projection):
+        return list(first)
+    return per_projection
+
+
 def _flow_matrix(config: SimulationConfig) -> list[list[float]] | None:
     """Per-projection flows when a custom Viva program is present.
 
     Each draw already carries an audit of named amounts. Those rows are written
     to ``flows.csv`` and then dropped, so the names are not held for the whole run.
     """
+    from viva_adapter import summed_wealth_rates
+
     if not (config.viva_source or "").strip():
         return None
     engine = _build_flow_engine(config)
     matrix: list[list[float]] = []
     indexed_rows: list[list] = []
+    wealth_rows: list[list[float]] = []
     with FlowPartsWriter(config.output_dir / "flows.csv") as parts:
         for projection in range(int(config.nb_projections)):
             seed = mix_seed(config.rng_seed, STREAM_VIVA, projection + 1)
             drawn = engine.draw_flows(seed=seed)
             matrix.append(list(drawn.flows))
             indexed_rows.append(list(drawn.indexed))
-            parts.add(projection + 1, drawn.audit)
+            wealth_rows.append(summed_wealth_rates(drawn.wealth, drawn.horizon_years))
+            parts.add(
+                projection + 1,
+                drawn.audit,
+                {series.name: list(series.rates) for series in drawn.wealth},
+            )
     config.indexed_series = _share_indexed(indexed_rows)
+    config.wealth_rates = _share_rates(wealth_rows)
     return matrix
 
 
@@ -280,6 +301,7 @@ def prepare_flows(config: SimulationConfig) -> list[float] | list[list[float]]:
     if matrix is not None:
         return matrix
     config.indexed_series = []
+    config.wealth_rates = []
     _write_flat_parts(config)
     return _flat_flows(config)
 
@@ -305,12 +327,20 @@ def _pack_spec(
     pack = _Packer()
     count = int(config.nb_projections if projection_count is None else projection_count)
     indexed = _indexed_for_slice(config, start_projection, count)
+    wealth = _wealth_for_slice(config, start_projection, count)
     from inflation import needs_inflation_block, validate_inflation
 
     params = config.inflation
     if params is not None:
         validate_inflation(params)
-    pack.bytes(b"FPR2" if needs_inflation_block(params, indexed) else b"FPR1")
+    needs_inflation = needs_inflation_block(params, indexed)
+    needs_wealth = _wealth_present(wealth)
+    if needs_wealth:
+        pack.bytes(b"FPR3")
+    elif needs_inflation:
+        pack.bytes(b"FPR2")
+    else:
+        pack.bytes(b"FPR1")
     pack.u32(len(asset_ids))
     pack.u32(config.max_year)
     pack.u32(count)
@@ -373,7 +403,14 @@ def _pack_spec(
         for value in shared:
             pack.f64(value)
 
-    if needs_inflation_block(params, indexed):
+    if needs_wealth:
+        if needs_inflation:
+            pack.u32(1)
+            _pack_inflation(pack, config, index, indexed, params)
+        else:
+            pack.u32(0)
+        _pack_wealth(pack, wealth, int(config.max_year))
+    elif needs_inflation:
         _pack_inflation(pack, config, index, indexed, params)
 
     if outputs is not None:
@@ -387,6 +424,33 @@ def _pack_spec(
         pack.text(str(csv_path))
         pack.text(str(audit_path))
     return pack.finish()
+
+
+def _wealth_for_slice(config: SimulationConfig, start: int, count: int) -> list:
+    rates = getattr(config, "wealth_rates", None) or []
+    if not rates:
+        return []
+    if isinstance(rates[0], list):
+        return rates[start : start + count]
+    return rates
+
+
+def _wealth_present(wealth: list) -> bool:
+    if not wealth:
+        return False
+    rows = wealth if isinstance(wealth[0], list) else [wealth]
+    return any(value != 0.0 for row in rows for value in row)
+
+
+def _pack_wealth(pack: _Packer, wealth: list, years: int) -> None:
+    per_projection = bool(wealth) and isinstance(wealth[0], list)
+    pack.u32(1 if per_projection else 0)
+    rows = wealth if per_projection else [wealth]
+    for row in rows:
+        if len(row) != years:
+            raise ValueError("a wealth-rate row does not match the horizon")
+        for value in row:
+            pack.f64(value)
 
 
 def _indexed_for_slice(config: SimulationConfig, start: int, count: int) -> list:

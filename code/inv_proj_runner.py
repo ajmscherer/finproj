@@ -47,6 +47,7 @@ from viva_adapter import (
     FlowEngine,
     VivaFlowEngine,
     default_viva_start_year,
+    summed_wealth_rates,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -113,6 +114,7 @@ class SimulationConfig:
     rng_seed: int = 1
     inflation: object | None = None
     indexed_series: list = field(default_factory=list)
+    wealth_rates: list = field(default_factory=list)
     contributions_with_inflation: bool = False
     contributions_rising: float | None = None
     withdrawals_with_inflation: bool = False
@@ -480,8 +482,12 @@ class PythonSimulationJob:
                     seed=mix_seed(self.config.rng_seed, STREAM_VIVA, idx + 1)
                 )
                 self.simulation.set_flows(self._flows_for_path(idx, flow_structure))
+                self.simulation.set_wealth_rates(
+                    summed_wealth_rates(flow_structure.wealth, flow_structure.horizon_years)
+                )
             else:
                 self.simulation.set_flows(self.flows0)
+                self.simulation.set_wealth_rates(self.flows0)
             self.simulation.run(idx + 1)
             self.completed += 1
             _call_progress_callback(

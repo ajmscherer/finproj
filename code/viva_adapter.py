@@ -28,6 +28,14 @@ class IndexedFlow:
 
 
 @dataclass(frozen=True)
+class WealthFlow:
+    """One percentage-of-wealth stream. ``rates`` are signed fractions of opening value."""
+
+    name: str
+    rates: tuple[float, ...]
+
+
+@dataclass(frozen=True)
 class FlowStructure:
     flows: list[float]
     audit: dict[str, list[float]]
@@ -35,6 +43,17 @@ class FlowStructure:
     horizon_years: int
     seed: int
     indexed: tuple[IndexedFlow, ...] = ()
+    wealth: tuple[WealthFlow, ...] = ()
+
+
+def summed_wealth_rates(wealth: tuple[WealthFlow, ...], years: int) -> list[float]:
+    """One fraction per year. Every wealth-linked flow shares the same opening value."""
+    rates = [0.0] * years
+    for series in wealth:
+        for index, rate in enumerate(series.rates):
+            if 0 <= index < years:
+                rates[index] += rate
+    return rates
 
 
 class FlowEngine:
@@ -84,7 +103,12 @@ class VivaFlowEngine(FlowEngine):
         if len(currency) > 1:
             raise ValueError("Multiple currencies are not supported")
 
-        settled = [flow for flow in vflows if flow.get("index") != "inflation"]
+        wealth_rows = [flow for flow in vflows if flow.get("basis") == "wealth"]
+        settled = [
+            flow
+            for flow in vflows
+            if flow.get("index") != "inflation" and flow.get("basis") != "wealth"
+        ]
         indexed_rows = [flow for flow in vflows if flow.get("index") == "inflation"]
 
         flows = []
@@ -96,8 +120,9 @@ class VivaFlowEngine(FlowEngine):
             ]
             flows.append(sum(year_flows))
 
+        dollar_rows = settled + indexed_rows
         seen: list[str] = []
-        for flow in vflows:
+        for flow in dollar_rows:
             name = flow[name_key]
             if name not in seen:
                 seen.append(name)
@@ -107,10 +132,9 @@ class VivaFlowEngine(FlowEngine):
             for year in range(self.horizon_years):
                 year_flows = [
                     flow[amoount_key]
-                    for flow in vflows
+                    for flow in settled
                     if flow[date_key].year == self.start_year + year
                     and flow[name_key] == name
-                    and flow.get("index") != "inflation"
                 ]
                 audit[name].append(sum(year_flows))
             if name not in {row[name_key] for row in indexed_rows}:
@@ -145,6 +169,22 @@ class VivaFlowEngine(FlowEngine):
             for (name, series_start), bases in grouped.items()
         )
 
+        wealth_rates: dict[str, list[float]] = {}
+        wealth_order: list[str] = []
+        for flow in wealth_rows:
+            name = flow[name_key]
+            slots = wealth_rates.get(name)
+            if slots is None:
+                slots = [0.0] * self.horizon_years
+                wealth_rates[name] = slots
+                wealth_order.append(name)
+            index = flow[date_key].year - self.start_year
+            if 0 <= index < self.horizon_years:
+                slots[index] += float(flow["rate"])
+        wealth = tuple(
+            WealthFlow(name=name, rates=tuple(wealth_rates[name])) for name in wealth_order
+        )
+
         flow_structure = FlowStructure(
             flows=flows,
             audit=audit,
@@ -152,6 +192,7 @@ class VivaFlowEngine(FlowEngine):
             horizon_years=self.horizon_years,
             seed=seed,
             indexed=indexed,
+            wealth=wealth,
         )
 
         return flow_structure
