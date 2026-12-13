@@ -115,6 +115,7 @@ class SimulationConfig:
     inflation: object | None = None
     indexed_series: list = field(default_factory=list)
     wealth_rates: list = field(default_factory=list)
+    tax: object | None = None
     contributions_with_inflation: bool = False
     contributions_rising: float | None = None
     withdrawals_with_inflation: bool = False
@@ -428,6 +429,7 @@ class PythonSimulationJob:
             asset_catalog=config.asset_catalog,
             correlations=config.risk_correlation,
             rng_seed=config.rng_seed,
+            tax=config.tax,
         )
         self._stack = ExitStack()
         self.audit_path = config.output_dir / "audit.txt"

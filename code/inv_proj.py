@@ -24,6 +24,8 @@ import sys
 from abc import ABC, abstractmethod
 from enum import Enum
 
+from tax_books import TaxBooks, advance_books
+
 # Independent RNG streams mixed into the master seed (not PYTHONHASHSEED).
 STREAM_RETURNS = 1
 STREAM_VIVA = 2
@@ -507,6 +509,7 @@ class Projection(Observable):
         asset_catalog,
         correlations=None,
         rng_seed: int = 1,
+        tax=None,
     ):
         """
         arguments:
@@ -547,6 +550,9 @@ class Projection(Observable):
         )
         self.nb_projections = nb_projections
         self.wealth_rates: list[float] = [0.0] * nb_years
+        self.tax_input = tax
+        self.tax_books = None
+        self._tax_ids: list[str] = []
 
     def set_flows(self, flows: list[float]):
         if len(flows) != self.nb_years:
@@ -601,11 +607,72 @@ class Projection(Observable):
 
         # define portfolio as cash + non cash portfolios
         self.ptf_eop = cash_ptf + nonCash_ptf
+        self.tax_books = None
+        if self.tax_input is not None and self.tax_input.active():
+            self._open_tax_books()
 
         # notify observers
         self.notifyObservers(step=ps.START)
 
+    def _open_tax_books(self) -> None:
+        ids = list(self.asset_catalog.ids)
+        index = {asset_id: position for position, asset_id in enumerate(ids)}
+        start = [float(self.ptf_eop.lines.get(asset_id, 0.0)) for asset_id in ids]
+        mix = [
+            (index[asset_id], float(weight))
+            for asset_id, weight in self.rebalance_mix.items()
+            if asset_id in index
+        ]
+        self._tax_ids = ids
+        self.tax_books = TaxBooks.open(
+            start,
+            mix,
+            self.tax_input.for_ids(ids),
+            index[self.liquidity_asset_id],
+            index[self.shortfall_asset_id],
+            index[self.replenishment_asset_id],
+        )
+
+    def _portfolio_from(self, values: list[float]):
+        return Portfolio(
+            {asset_id: values[position] for position, asset_id in enumerate(self._tax_ids)}
+        )
+
+    def _process_tax_period(self, period: int) -> None:
+        self.period = period
+        opening = self.ptf_eop.total_value()
+        rate = self.wealth_rates[period - 1] if self.wealth_rates else 0.0
+        wealth_dollars = 0.0 if opening <= 0.0 else opening * rate
+        flow = self.flows[period - 1] + wealth_dollars
+        self.notifyObservers(step=ps.BOP)
+        self.returns = {
+            key: max(-1.0, value / 100.0)
+            for key, value in self.correlated_returns.draw(period).items()
+        }
+        ordered = [self.returns.get(asset_id, 0.0) for asset_id in self._tax_ids]
+        snap = advance_books(self.tax_books, flow, ordered)
+        self.ptf_bop = self._portfolio_from(snap.bop)
+        self.ptf1 = self._portfolio_from(snap.ptf1)
+        self.ptf2 = self._portfolio_from(snap.ptf2)
+        self.ptf3 = self._portfolio_from(snap.ptf3)
+        self.ptf4 = self._portfolio_from(snap.ptf4)
+        self.ptf5 = self._portfolio_from(snap.ptf5)
+        self.ptf_eop = self.ptf5
+        self.contributions = snap.contributions
+        self.withdrawals = snap.withdrawals
+        self.availableCash = snap.available_after
+        self.cashDepletion = snap.cash_depletion
+        self.shortfall = snap.shortfall
+        self.cashReplenishment = snap.cash_replenishment
+        self.financialGainLoss = snap.gain
+        self.taxPaid = snap.tax
+        self.yieldTax = snap.yield_tax
+        self.notifyObservers(step=ps.EOP)
+
     def processPeriod(self, period):
+        if self.tax_books is not None:
+            self._process_tax_period(period)
+            return
 
         # retrieve period
         self.period = period
@@ -913,6 +980,9 @@ class CSV_Observer(Observer):
         # write withdrawals and other quantities
         for var in self.vars:
             newLine(var, "", observed.__dict__[var])
+        if "taxPaid" in observed.__dict__:
+            newLine("tax", "", observed.taxPaid)
+            newLine("yieldTax", "", observed.yieldTax)
 
     def save(self, observed):
 

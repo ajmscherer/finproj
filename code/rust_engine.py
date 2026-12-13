@@ -335,7 +335,10 @@ def _pack_spec(
         validate_inflation(params)
     needs_inflation = needs_inflation_block(params, indexed)
     needs_wealth = _wealth_present(wealth)
-    if needs_wealth:
+    needs_tax = _tax_active(config)
+    if needs_tax:
+        pack.bytes(b"FPR4")
+    elif needs_wealth:
         pack.bytes(b"FPR3")
     elif needs_inflation:
         pack.bytes(b"FPR2")
@@ -403,7 +406,20 @@ def _pack_spec(
         for value in shared:
             pack.f64(value)
 
-    if needs_wealth:
+    if needs_tax:
+        if needs_inflation:
+            pack.u32(1)
+            _pack_inflation(pack, config, index, indexed, params)
+        else:
+            pack.u32(0)
+        if needs_wealth:
+            _pack_wealth(pack, wealth, int(config.max_year))
+        else:
+            pack.u32(0)
+            for _ in range(int(config.max_year)):
+                pack.f64(0.0)
+        _pack_tax(pack, config, asset_ids)
+    elif needs_wealth:
         if needs_inflation:
             pack.u32(1)
             _pack_inflation(pack, config, index, indexed, params)
@@ -424,6 +440,24 @@ def _pack_spec(
         pack.text(str(csv_path))
         pack.text(str(audit_path))
     return pack.finish()
+
+
+def _tax_active(config: SimulationConfig) -> bool:
+    tax = getattr(config, "tax", None)
+    return tax is not None and bool(tax.active())
+
+
+def _pack_tax(pack: _Packer, config: SimulationConfig, asset_ids: list[str]) -> None:
+    tax = config.tax
+    pack.f64(float(tax.ordinary))
+    pack.f64(float(tax.gains))
+    for asset_id in asset_ids:
+        pack.f64(float(tax.yields.get(asset_id, 0.0)))
+        taxable, deferred, free = tax.shares.get(asset_id, (1.0, 0.0, 0.0))
+        pack.f64(float(taxable))
+        pack.f64(float(deferred))
+        pack.f64(float(free))
+        pack.f64(float(tax.basis_ratio.get(asset_id, 1.0)))
 
 
 def _wealth_for_slice(config: SimulationConfig, start: int, count: int) -> list:

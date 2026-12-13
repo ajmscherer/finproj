@@ -28,6 +28,12 @@
 //! before that year's flows and returns. A non-positive opening value
 //! contributes zero.
 //!
+//! `b"FPR4"` is an FPR3 layout (inflation flag and wealth block, zeros when
+//! unused) plus a tax block: `f64` ordinary rate, `f64` gains rate, then per
+//! asset `f64` income yield, taxable share, deferred share, tax-free share,
+//! and basis ratio. Rates and yields are fractions. The block is omitted
+//! unless tax is active, so an FPR1, FPR2, or FPR3 spec is unchanged.
+//!
 //! An optional trailer asks the engine to also write `output.csv` and
 //! `audit.txt`: `u32` name count, then each display name as `u32` byte
 //! length plus UTF-8, then `u32` append (`0` creates the files and writes
@@ -44,6 +50,9 @@ use crate::py_random::PyRandom;
 const STREAM_RETURNS: u64 = 1;
 const STREAM_INFLATION: u64 = 3;
 const MAX_CELLS: usize = 50_000_000;
+
+#[path = "tax.rs"]
+mod tax;
 
 pub fn mix_seed(master: u64, stream: u64, projection_id: u64) -> u64 {
     let mut x = master.wrapping_add(0x9E3779B97F4A7C15);
@@ -79,6 +88,7 @@ struct Spec {
     /// Empty means no percentage-of-wealth schedule.
     per_projection_wealth: bool,
     wealth_rates: Vec<f64>,
+    tax: Option<tax::TaxSpec>,
     names: Vec<String>,
     csv_path: Option<String>,
     audit_path: Option<String>,
@@ -205,10 +215,16 @@ fn cholesky(matrix: &[Vec<f64>]) -> Result<Vec<Vec<f64>>, String> {
 }
 
 fn parse_spec(data: &[u8]) -> Result<Spec, String> {
-    if data.len() < 4 || (&data[..4] != b"FPR1" && &data[..4] != b"FPR2" && &data[..4] != b"FPR3") {
+    if data.len() < 4
+        || (&data[..4] != b"FPR1"
+            && &data[..4] != b"FPR2"
+            && &data[..4] != b"FPR3"
+            && &data[..4] != b"FPR4")
+    {
         return Err("unrecognized engine spec".to_string());
     }
-    let fpr3 = &data[..4] == b"FPR3";
+    let fpr4 = &data[..4] == b"FPR4";
+    let fpr3 = &data[..4] == b"FPR3" || fpr4;
     let fpr2 = &data[..4] == b"FPR2";
     let mut reader = Reader::new(&data[4..]);
     let n_assets = reader.u32()? as usize;
@@ -333,6 +349,11 @@ fn parse_spec(data: &[u8]) -> Result<Spec, String> {
     } else {
         WealthBlock::default()
     };
+    let tax = if fpr4 {
+        Some(tax::parse_tax(&mut reader, n_assets)?)
+    } else {
+        None
+    };
     let (names, csv_path, audit_path, append_outputs) = if reader.at == reader.data.len() {
         (Vec::new(), None, None, false)
     } else {
@@ -382,6 +403,7 @@ fn parse_spec(data: &[u8]) -> Result<Spec, String> {
         inflation,
         per_projection_wealth: wealth.per_projection,
         wealth_rates: wealth.rates,
+        tax,
         names,
         csv_path,
         audit_path,
@@ -812,6 +834,9 @@ fn parse_candidates(data: &[u8], spec: &Spec) -> Result<Vec<Candidate>, String> 
 pub fn run_packed_candidates(spec_data: &[u8], candidate_data: &[u8]) -> Result<Vec<f64>, String> {
     let spec = parse_spec(spec_data)?;
     let candidates = parse_candidates(candidate_data, &spec)?;
+    if spec.tax.is_some() {
+        return run_tax_candidates(&spec, &candidates);
+    }
     let n_cand = candidates.len();
     let mut endings = vec![0.0; n_cand * spec.n_projections];
     for projection in 0..spec.n_projections {
@@ -915,12 +940,123 @@ fn write_audit_portfolio(
     Ok(())
 }
 
+fn run_tax_candidates(spec: &Spec, candidates: &[Candidate]) -> Result<Vec<f64>, String> {
+    let tax = spec.tax.as_ref().expect("tax spec");
+    let n_cand = candidates.len();
+    let mut endings = vec![0.0; n_cand * spec.n_projections];
+    for projection in 0..spec.n_projections {
+        let (yearly, pi) = draw_projection_returns(spec, projection);
+        let base_flows = flows_for(spec, projection);
+        for (which, candidate) in candidates.iter().enumerate() {
+            let start = starting_portfolio_with(spec, &candidate.mix)?;
+            let mut books = tax::TaxBooks::open(
+                &start,
+                &candidate.rebalance_mix,
+                tax,
+                spec.liquidity,
+                spec.shortfall,
+                spec.replenishment,
+            );
+            let mut end = 0.0;
+            for period in 1..=spec.n_years {
+                let year = period - 1;
+                let dollar = base_flows[year] + indexed_cash(spec, projection, year, &pi[..year]);
+                let flow = apply_wealth(dollar, books.total(), wealth_rate_for(spec, projection, year));
+                let snap = books.advance(flow, &yearly[year])?;
+                end = total(&snap.ptf5);
+            }
+            endings[which * spec.n_projections + projection] = end;
+        }
+    }
+    Ok(endings)
+}
+
+fn run_tax_projection(
+    spec: &Spec,
+    projection: usize,
+    outputs: &mut Outputs,
+) -> Result<Vec<f64>, String> {
+    let tax = spec.tax.as_ref().expect("tax spec");
+    let id = spec.start_projection + projection + 1;
+    let names = outputs.names.clone();
+    let seed = mix_seed(spec.rng_seed, STREAM_RETURNS, id as u64);
+    let mut rng = PyRandom::seed_u64(seed);
+    let infl_seed = mix_seed(spec.rng_seed, STREAM_INFLATION, id as u64);
+    let mut infl_rng = PyRandom::seed_u64(infl_seed);
+    let mut prev_pi = spec.inflation.as_ref().map(|block| block.mu).unwrap_or(0.0);
+    let mut pi_hist: Vec<f64> = Vec::with_capacity(spec.n_years);
+    let start = starting_portfolio(spec)?;
+    let mut books = tax::TaxBooks::open(
+        &start,
+        &spec.rebalance_mix,
+        tax,
+        spec.liquidity,
+        spec.shortfall,
+        spec.replenishment,
+    );
+    if let Some(audit) = outputs.audit.as_mut() {
+        write_audit_portfolio(audit, id, 0, &names, &start)?;
+    }
+    let flows = flows_for(spec, projection);
+    let n = spec.n_assets;
+    let mut nav = Vec::with_capacity(spec.n_years);
+    let record = outputs.csv.is_some();
+
+    for period in 1..=spec.n_years {
+        let dollar = flows[period - 1] + indexed_cash(spec, projection, period - 1, &pi_hist);
+        let flow = apply_wealth(dollar, books.total(), wealth_rate_for(spec, projection, period - 1));
+        let year = period - 1;
+        let (returns, next_pi) = draw_year(spec, year, &mut rng, &mut infl_rng, prev_pi);
+        prev_pi = next_pi;
+        pi_hist.push(next_pi);
+        let snap = books.advance(flow, &returns)?;
+        let end_value = total(&snap.ptf5);
+        nav.push(end_value);
+
+        if record {
+            let csv = outputs.csv.as_mut().expect("csv writer");
+            write_portfolio(csv, id, period, "ptf_bop", &names, &snap.bop)?;
+            write_portfolio(csv, id, period, "ptf_eop", &names, &snap.ptf5)?;
+            write_portfolio(csv, id, period, "ptf1", &names, &snap.ptf1)?;
+            write_portfolio(csv, id, period, "ptf2", &names, &snap.ptf2)?;
+            write_portfolio(csv, id, period, "ptf3", &names, &snap.ptf3)?;
+            write_portfolio(csv, id, period, "ptf4", &names, &snap.ptf4)?;
+            write_portfolio(csv, id, period, "ptf5", &names, &snap.ptf5)?;
+            for asset in 0..n {
+                write_csv_line(csv, id, period, "returns", &names[asset], returns[asset])?;
+            }
+            let scalars = [
+                ("contributions", snap.contributions),
+                ("withdrawals", snap.withdrawals),
+                ("availableCash", snap.available_after),
+                ("cashBuffer", spec.cash_buffer),
+                ("cashDepletion", snap.cash_depletion),
+                ("shortfall", snap.shortfall),
+                ("cashReplenishment", snap.cash_replenishment),
+                ("financialGainLoss", snap.gain),
+                ("tax", snap.tax),
+                ("yieldTax", snap.yield_tax),
+            ];
+            for (variable, value) in scalars {
+                write_csv_line(csv, id, period, variable, "", value)?;
+            }
+        }
+        if let Some(audit) = outputs.audit.as_mut() {
+            write_audit_portfolio(audit, id, period, &names, &snap.ptf5)?;
+        }
+    }
+    Ok(nav)
+}
+
 // Run a single projection.
 fn run_projection(
     spec: &Spec,
     projection: usize,
     outputs: &mut Outputs,
 ) -> Result<Vec<f64>, String> {
+    if spec.tax.is_some() {
+        return run_tax_projection(spec, projection, outputs);
+    }
     let id = spec.start_projection + projection + 1;
     let names = outputs.names.clone();
     let seed = mix_seed(spec.rng_seed, STREAM_RETURNS, id as u64);
