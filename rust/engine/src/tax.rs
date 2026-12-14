@@ -29,6 +29,17 @@ pub struct YearSnap {
     pub gain: f64,
     pub tax: f64,
     pub yield_tax: f64,
+    pub rebalance_tax: f64,
+    pub ordinary_tax: f64,
+    pub yield_base: f64,
+    pub ordinary_base: f64,
+    pub gain_base: f64,
+    pub tax_basis: f64,
+    pub taxable_value: f64,
+    pub deferred_value: f64,
+    pub free_value: f64,
+    pub yield_amount: Vec<f64>,
+    pub yield_income: Vec<f64>,
 }
 
 pub struct TaxBooks {
@@ -164,6 +175,13 @@ impl TaxBooks {
         let mut gain = 0.0;
         let mut sale_tax = 0.0;
         let mut yield_tax = 0.0;
+        let mut rebalance_tax = 0.0;
+        let mut ordinary_tax = 0.0;
+        let mut yield_base = 0.0;
+        let mut ordinary_base = 0.0;
+        let mut gain_base = 0.0;
+        let mut yield_amount = vec![0.0; width];
+        let mut yield_income = vec![0.0; width];
 
         for (segment, segment_flow) in flows.into_iter().enumerate() {
             let incoming = segment_flow.max(0.0);
@@ -184,14 +202,19 @@ impl TaxBooks {
             depletion += taken;
             gap += short;
             if segment == 0 && outgoing > 0.0 {
-                let (paid, updated) = sale_tax_of(&bop, &held, &self.basis, rate(self.spec.gains));
+                let (paid, updated, sold) = sale_tax_of(&bop, &held, &self.basis, rate(self.spec.gains));
                 self.basis = updated;
                 sale_tax += paid;
+                gain_base += sold;
             } else if segment == 1 && outgoing > 0.0 {
-                sale_tax += outgoing * rate(self.spec.ordinary);
+                ordinary_base += outgoing;
+                ordinary_tax += outgoing * rate(self.spec.ordinary);
             }
+            let mut realized = 0.0;
             if segment == 0 {
-                self.basis = transfer_basis(&held, &mixed, &self.basis);
+                let (updated, pnl) = realize(&held, &mixed, &self.basis);
+                self.basis = updated;
+                realized += pnl;
             }
             let mut market = mixed.clone();
             for (index, value) in market.iter_mut().enumerate() {
@@ -202,13 +225,16 @@ impl TaxBooks {
             gain += market_gain;
             let mut grown = market.clone();
             if segment == 0 {
-                let (next, next_basis, paid) =
+                let (next, next_basis, paid, income, amounts, incomes) =
                     apply_yield(&grown, &self.basis, &self.spec.yields, rate(self.spec.ordinary));
                 grown = next;
                 self.basis = next_basis;
                 yield_tax += paid;
+                yield_base += income;
+                yield_amount = amounts;
+                yield_income = incomes;
             }
-            let (moved, finished, refill) = if market_gain >= 0.0 {
+            let (moved, mut finished, refill) = if market_gain >= 0.0 {
                 let refill = (self.buffers[segment] - grown[self.liquidity]).min(market_gain);
                 let mut moved = grown.clone();
                 moved[self.liquidity] += refill;
@@ -216,12 +242,26 @@ impl TaxBooks {
                 let mut finished = moved.clone();
                 rebalance(&mut finished, &self.targets[segment])?;
                 if segment == 0 {
-                    self.basis = transfer_basis(&grown, &finished, &self.basis);
+                    let (after_refill, refill_pnl) = realize(&grown, &moved, &self.basis);
+                    let (updated, trade_pnl) = realize(&moved, &finished, &after_refill);
+                    self.basis = updated;
+                    realized += refill_pnl + trade_pnl;
                 }
                 (moved, finished, refill)
             } else {
                 (grown.clone(), grown, 0.0)
             };
+            if segment == 0 {
+                let taxed = realized.max(0.0);
+                gain_base += taxed;
+                let paid = rate(self.spec.gains) * taxed;
+                if paid > 0.0 {
+                    finished[self.liquidity] -= paid;
+                    self.basis[self.liquidity] -= paid;
+                    rebalance_tax += paid;
+                    sale_tax += paid;
+                }
+            }
             replenished += refill;
             self.lines[segment] = finished.clone();
             add(&mut stages[0], &bop);
@@ -247,8 +287,19 @@ impl TaxBooks {
             available_after,
             cash_replenishment: replenished,
             gain,
-            tax: sale_tax + yield_tax,
+            tax: sale_tax + ordinary_tax + yield_tax,
             yield_tax,
+            rebalance_tax,
+            ordinary_tax,
+            yield_base,
+            ordinary_base,
+            gain_base,
+            tax_basis: self.basis.iter().sum(),
+            taxable_value: self.lines[0].iter().sum(),
+            deferred_value: self.lines[1].iter().sum(),
+            free_value: self.lines[2].iter().sum(),
+            yield_amount,
+            yield_income,
         })
     }
 
@@ -304,7 +355,7 @@ impl TaxBooks {
                         0.0,
                     )
                 });
-        let (tax, _basis) = sale_tax_of(&self.lines[segment], &held, &self.basis, rate(self.spec.gains));
+        let (tax, _basis, _gain) = sale_tax_of(&self.lines[segment], &held, &self.basis, rate(self.spec.gains));
         gross - tax
     }
 
@@ -358,8 +409,9 @@ fn pre_return(
     Ok((bop, held, mixed, depletion, gap))
 }
 
-fn sale_tax_of(before: &[f64], after: &[f64], basis: &[f64], gains: f64) -> (f64, Vec<f64>) {
+fn sale_tax_of(before: &[f64], after: &[f64], basis: &[f64], gains: f64) -> (f64, Vec<f64>, f64) {
     let mut tax = 0.0;
+    let mut base = 0.0;
     let mut updated = basis.to_vec();
     for (index, start) in before.iter().enumerate() {
         let sold = start - after[index];
@@ -370,33 +422,29 @@ fn sale_tax_of(before: &[f64], after: &[f64], basis: &[f64], gains: f64) -> (f64
         let gain = fraction * (start - basis[index]);
         if gain > 0.0 {
             tax += gains * gain;
+            base += gain;
         }
         updated[index] = basis[index] * (1.0 - fraction);
     }
-    (tax, updated)
+    (tax, updated, base)
 }
 
-fn transfer_basis(before: &[f64], after: &[f64], basis: &[f64]) -> Vec<f64> {
+fn realize(before: &[f64], after: &[f64], basis: &[f64]) -> (Vec<f64>, f64) {
     let mut updated = basis.to_vec();
-    let mut released = 0.0;
-    let mut increases: Vec<(usize, f64)> = Vec::new();
+    let mut realized = 0.0;
     for (index, end) in after.iter().enumerate() {
-        let delta = end - before[index];
-        if delta < -1e-9 && before[index] > 1e-12 {
-            let fraction = (-delta / before[index]).min(1.0);
-            released += updated[index] * fraction;
-            updated[index] *= 1.0 - fraction;
+        let start = before.get(index).copied().unwrap_or(0.0);
+        let delta = end - start;
+        if delta < -1e-9 && start > 1e-12 {
+            let fraction = (-delta / start).min(1.0);
+            let removed = updated[index] * fraction;
+            realized += start * fraction - removed;
+            updated[index] -= removed;
         } else if delta > 1e-9 {
-            increases.push((index, delta));
+            updated[index] += delta;
         }
     }
-    let added: f64 = increases.iter().map(|(_, amount)| *amount).sum();
-    if added > 0.0 {
-        for (index, amount) in increases {
-            updated[index] += released * amount / added;
-        }
-    }
-    updated
+    (updated, realized)
 }
 
 fn apply_yield(
@@ -404,21 +452,27 @@ fn apply_yield(
     basis: &[f64],
     yields: &[f64],
     ordinary: f64,
-) -> (Vec<f64>, Vec<f64>, f64) {
+) -> (Vec<f64>, Vec<f64>, f64, f64, Vec<f64>, Vec<f64>) {
     let mut updated = lines.to_vec();
     let mut updated_basis = basis.to_vec();
+    let mut amounts = vec![0.0; lines.len()];
+    let mut incomes = vec![0.0; lines.len()];
     let mut tax = 0.0;
+    let mut base = 0.0;
     for (index, yield_rate) in yields.iter().enumerate() {
         if index >= updated.len() || *yield_rate <= 0.0 || updated[index] <= 0.0 {
             continue;
         }
         let income = updated[index] * yield_rate;
+        amounts[index] = updated[index];
+        incomes[index] = income;
         let paid = updated[index].min(ordinary * income);
         updated[index] -= paid;
         updated_basis[index] += income;
         tax += paid;
+        base += income;
     }
-    (updated, updated_basis, tax)
+    (updated, updated_basis, tax, base, amounts, incomes)
 }
 
 fn add(into: &mut [f64], lines: &[f64]) {

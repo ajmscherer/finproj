@@ -113,6 +113,18 @@ class YearSnap:
     gain: float
     tax: float
     yield_tax: float
+    rebalance_tax: float
+    ordinary_tax: float
+    yield_base: float
+    ordinary_base: float
+    gain_base: float
+    tax_basis: float
+    taxable_value: float
+    deferred_value: float
+    free_value: float
+    # Taxable value the yield was applied to, and the income, one entry per asset.
+    yield_amount: list[float]
+    yield_income: list[float]
 
 
 @dataclass
@@ -191,8 +203,9 @@ def _pre_return(
     return bop, held, mixed, contributions, withdrawals, depletion, gap
 
 
-def _sale_tax(before: list[float], after: list[float], basis: list[float], gains: float) -> tuple[float, list[float]]:
+def _sale_tax(before: list[float], after: list[float], basis: list[float], gains: float) -> tuple[float, list[float], float]:
     tax = 0.0
+    base = 0.0
     updated = list(basis)
     for index, start in enumerate(before):
         sold = start - after[index]
@@ -202,8 +215,26 @@ def _sale_tax(before: list[float], after: list[float], basis: list[float], gains
         gain = fraction * (start - basis[index])
         if gain > 0:
             tax += gains * gain
+            base += gain
         updated[index] = basis[index] * (1.0 - fraction)
-    return tax, updated
+    return tax, updated, base
+
+
+def _realize(before: list[float], after: list[float], basis: list[float]) -> tuple[list[float], float]:
+    """A sale realizes its gain or loss. A purchase takes basis equal to the amount paid."""
+    updated = list(basis)
+    realized = 0.0
+    for index, end in enumerate(after):
+        start = before[index] if index < len(before) else 0.0
+        delta = end - start
+        if delta < -1e-9 and start > 1e-12:
+            fraction = min(1.0, -delta / start)
+            removed = updated[index] * fraction
+            realized += start * fraction - removed
+            updated[index] -= removed
+        elif delta > 1e-9:
+            updated[index] += delta
+    return updated, realized
 
 
 def _transfer_basis(before: list[float], after: list[float], basis: list[float]) -> list[float]:
@@ -230,19 +261,25 @@ def _apply_yield(
     basis: list[float],
     yields: list[float],
     ordinary: float,
-) -> tuple[list[float], list[float], float]:
+) -> tuple[list[float], list[float], float, float, list[float], list[float]]:
     updated = list(lines)
     updated_basis = list(basis)
+    amounts = [0.0] * len(lines)
+    incomes = [0.0] * len(lines)
     tax = 0.0
+    base = 0.0
     for index, yield_rate in enumerate(yields):
         if index >= len(updated) or yield_rate <= 0 or updated[index] <= 0:
             continue
         income = updated[index] * yield_rate
+        amounts[index] = updated[index]
+        incomes[index] = income
         paid = min(updated[index], ordinary * income)
         updated[index] -= paid
         updated_basis[index] += income
         tax += paid
-    return updated, updated_basis, tax
+        base += income
+    return updated, updated_basis, tax, base, amounts, incomes
 
 
 def _net_of(books: TaxBooks, segment: int, gross: float) -> float:
@@ -255,7 +292,7 @@ def _net_of(books: TaxBooks, segment: int, gross: float) -> float:
     _bop, held, _mixed, _contributions, _withdrawals, _depletion, _gap = _pre_return(
         books.lines[segment], -gross, books.liquidity, books.shortfall, []
     )
-    tax, _basis = _sale_tax(books.lines[segment], held, books.basis, _rate(books.spec.gains))
+    tax, _basis, _gain = _sale_tax(books.lines[segment], held, books.basis, _rate(books.spec.gains))
     return gross - tax
 
 
@@ -324,6 +361,13 @@ def advance_books(books: TaxBooks, flow: float, returns: list[float]) -> YearSna
     gain = 0.0
     sale_tax = 0.0
     yield_tax = 0.0
+    rebalance_tax = 0.0
+    ordinary_tax = 0.0
+    yield_base = 0.0
+    ordinary_base = 0.0
+    gain_base = 0.0
+    yield_amounts = _blank(width)
+    yield_incomes = _blank(width)
 
     for segment, segment_flow in enumerate(flows):
         lines = books.lines[segment]
@@ -339,19 +383,26 @@ def advance_books(books: TaxBooks, flow: float, returns: list[float]) -> YearSna
         depletion += taken
         gap += short
         if segment == 0 and outgoing > 0:
-            paid, books.basis = _sale_tax(bop, held, books.basis, _rate(books.spec.gains))
+            paid, books.basis, sold = _sale_tax(bop, held, books.basis, _rate(books.spec.gains))
             sale_tax += paid
+            gain_base += sold
         elif segment == 1 and outgoing > 0:
-            sale_tax += outgoing * _rate(books.spec.ordinary)
+            ordinary_base += outgoing
+            ordinary_tax += outgoing * _rate(books.spec.ordinary)
+        realized = 0.0
         if segment == 0:
-            books.basis = _transfer_basis(held, mixed, books.basis)
+            books.basis, pnl = _realize(held, mixed, books.basis)
+            realized += pnl
         market = [_grow(value, returns[index] if index < len(returns) else 0.0) for index, value in enumerate(mixed)]
         market_gain = _total(market) - _total(mixed)
         gain += market_gain
         grown = market
         if segment == 0:
-            grown, books.basis, paid = _apply_yield(grown, books.basis, books.spec.yields, _rate(books.spec.ordinary))
+            grown, books.basis, paid, income, yield_amounts, yield_incomes = _apply_yield(
+                grown, books.basis, books.spec.yields, _rate(books.spec.ordinary)
+            )
             yield_tax += paid
+            yield_base += income
         if market_gain >= 0.0:
             refill = min(books.buffers[segment] - grown[books.liquidity], market_gain)
             moved = _clone(grown)
@@ -360,11 +411,22 @@ def advance_books(books: TaxBooks, flow: float, returns: list[float]) -> YearSna
             finished = _clone(moved)
             _rebalance(finished, books.targets[segment])
             if segment == 0:
-                books.basis = _transfer_basis(grown, finished, books.basis)
+                books.basis, refill_pnl = _realize(grown, moved, books.basis)
+                books.basis, trade_pnl = _realize(moved, finished, books.basis)
+                realized += refill_pnl + trade_pnl
             replenished += refill
         else:
             moved = grown
-            finished = grown
+            finished = _clone(grown)
+        if segment == 0:
+            taxed = max(realized, 0.0)
+            gain_base += taxed
+            paid = _rate(books.spec.gains) * taxed
+            if paid > 0.0:
+                finished[books.liquidity] -= paid
+                books.basis[books.liquidity] -= paid
+                rebalance_tax += paid
+                sale_tax += paid
         books.lines[segment] = finished
         _add(stages["bop"], bop)
         _add(stages["ptf1"], held)
@@ -387,8 +449,19 @@ def advance_books(books: TaxBooks, flow: float, returns: list[float]) -> YearSna
         available_after=stages["bop"][books.liquidity] - depletion,
         cash_replenishment=replenished,
         gain=gain,
-        tax=sale_tax + yield_tax,
+        tax=sale_tax + ordinary_tax + yield_tax,
         yield_tax=yield_tax,
+        rebalance_tax=rebalance_tax,
+        ordinary_tax=ordinary_tax,
+        yield_base=yield_base,
+        ordinary_base=ordinary_base,
+        gain_base=gain_base,
+        tax_basis=sum(books.basis),
+        taxable_value=sum(books.lines[0]),
+        deferred_value=sum(books.lines[1]),
+        free_value=sum(books.lines[2]),
+        yield_amount=yield_amounts,
+        yield_income=yield_incomes,
     )
 
 

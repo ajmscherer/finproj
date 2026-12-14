@@ -49,8 +49,55 @@ class TaxBookTests(unittest.TestCase):
         spec = TaxSpec(0.0, 0.2, [0.0, 0.0, 0.0], [(1, 0, 0)] * 3, [1, 1, 0.0])
         opened = books(start, spec)
         snap = advance_books(opened, -40.0, [0.0, 0.0, 0.0])
-        self.assertTrue(close(snap.tax, 0.0))
         self.assertTrue(close(snap.withdrawals, 40.0))
+        self.assertTrue(close(snap.rebalance_tax, 6.0), snap.rebalance_tax)
+        self.assertTrue(close(snap.tax, 6.0))
+        self.assertTrue(close(snap.ptf5[CASH], -6.0))
+        self.assertTrue(close(snap.ptf5[BONDS], 30.0))
+        self.assertTrue(close(snap.ptf5[STOCKS], 30.0))
+
+    def test_rebalance_sale_realizes_the_gain_and_pays_from_cash(self) -> None:
+        start = [100.0, 100.0, 100.0]
+        spec = TaxSpec(0.0, 0.2, [0.0, 0.0, 0.0], [(1, 0, 0)] * 3, [1, 1, 0.5])
+        opened = books(start, spec)
+        opened.buffers[0] = 100.0
+        snap = advance_books(opened, 0.0, [0.0, 0.0, 1.0])
+        self.assertTrue(close(snap.rebalance_tax, 7.5), snap.rebalance_tax)
+        self.assertTrue(close(snap.tax, 7.5))
+        self.assertTrue(close(snap.ptf5[CASH], 92.5))
+        self.assertTrue(close(snap.ptf5[BONDS], 150.0))
+        self.assertTrue(close(snap.ptf5[STOCKS], 150.0))
+        self.assertTrue(close(opened.basis[BONDS], 150.0))
+        self.assertTrue(close(opened.basis[STOCKS], 37.5))
+
+    def test_rebalance_loss_offsets_the_gain(self) -> None:
+        start = [0.0, 100.0, 100.0]
+        spec = TaxSpec(0.0, 0.2, [0.0, 0.0, 0.0], [(1, 0, 0)] * 3, [1, 2.0, 100.0 / 110.0])
+        opened = books(start, spec)
+        opened.buffers[0] = 40.0
+        snap = advance_books(opened, 0.0, [0.0, 0.0, 0.1])
+        self.assertTrue(close(snap.rebalance_tax, 0.0), snap.rebalance_tax)
+        self.assertTrue(close(snap.ptf5[CASH], 10.0))
+
+    def test_down_year_does_not_rebalance(self) -> None:
+        start = [100.0, 100.0, 100.0]
+        spec = TaxSpec(0.0, 0.2, [0.0, 0.0, 0.0], [(1, 0, 0)] * 3, [1, 1, 0.5])
+        opened = books(start, spec)
+        snap = advance_books(opened, 0.0, [0.0, -0.2, -0.1])
+        self.assertTrue(close(snap.rebalance_tax, 0.0))
+        self.assertTrue(close(snap.ptf5[BONDS], 80.0))
+        self.assertTrue(close(snap.ptf5[STOCKS], 90.0))
+
+    def test_deferred_rebalance_is_not_taxed(self) -> None:
+        start = [0.0, 100.0, 100.0]
+        shares = [(0, 1, 0)] * 3
+        spec = TaxSpec(0.0, 0.2, [0.0, 0.0, 0.0], shares, [1, 1, 0.5])
+        opened = books(start, spec)
+        snap = advance_books(opened, 0.0, [0.0, 0.0, 1.0])
+        self.assertTrue(close(snap.rebalance_tax, 0.0))
+        self.assertTrue(close(snap.tax, 0.0))
+        self.assertTrue(close(snap.ptf5[BONDS], 150.0))
+        self.assertTrue(close(snap.ptf5[STOCKS], 150.0))
 
     def test_taxable_sale_grosses_up_the_gain(self) -> None:
         start = [0.0, 100.0, 0.0]
@@ -59,6 +106,8 @@ class TaxBookTests(unittest.TestCase):
         snap = advance_books(opened, -90.0, [0.0, 0.0, 0.0])
         self.assertTrue(close(snap.withdrawals, 100.0, 1e-4), snap.withdrawals)
         self.assertTrue(close(snap.tax, 10.0, 1e-4), snap.tax)
+        self.assertTrue(close(snap.gain_base, 50.0, 1e-4), snap.gain_base)
+        self.assertTrue(close(snap.tax_basis, 0.0, 1e-4), snap.tax_basis)
         self.assertTrue(close(sum(snap.ptf5), 0.0, 1e-4), snap.ptf5)
 
     def test_deferred_withdrawal_is_ordinary_income(self) -> None:
@@ -69,6 +118,10 @@ class TaxBookTests(unittest.TestCase):
         snap = advance_books(opened, -75.0, [0.0, 0.0, 0.0])
         self.assertTrue(close(snap.withdrawals, 100.0))
         self.assertTrue(close(snap.tax, 25.0))
+        self.assertTrue(close(snap.ordinary_tax, 25.0))
+        self.assertTrue(close(snap.ordinary_base, 100.0))
+        self.assertTrue(close(snap.gain_base, 0.0))
+        self.assertTrue(close(snap.rebalance_tax, 0.0))
         self.assertTrue(close(sum(snap.ptf5), 0.0))
 
     def test_yield_tax_comes_off_the_taxable_asset(self) -> None:
@@ -77,8 +130,13 @@ class TaxBookTests(unittest.TestCase):
         opened = TaxBooks.open(start, [(STOCKS, 100.0)], spec, CASH, BONDS, BONDS)
         snap = advance_books(opened, 0.0, [0.0, 0.0, 0.0])
         self.assertTrue(close(snap.yield_tax, 0.5))
+        self.assertTrue(close(snap.yield_base, 2.0))
+        self.assertTrue(close(snap.yield_amount[STOCKS], 100.0))
+        self.assertTrue(close(snap.yield_income[STOCKS], 2.0))
+        self.assertTrue(close(snap.yield_income[CASH], 0.0))
         self.assertTrue(close(snap.ptf5[STOCKS], 99.5))
         self.assertTrue(close(opened.basis[STOCKS], 102.0))
+        self.assertTrue(close(snap.tax_basis, 102.0))
 
     def test_segments_keep_their_own_mix(self) -> None:
         start = [0.0, 100.0, 100.0]
@@ -88,6 +146,9 @@ class TaxBookTests(unittest.TestCase):
         snap = advance_books(opened, 0.0, [0.0, 0.10, 0.0])
         self.assertTrue(close(opened.lines[0][STOCKS], 100.0))
         self.assertTrue(close(opened.lines[1][BONDS], 110.0))
+        self.assertTrue(close(snap.taxable_value, 100.0))
+        self.assertTrue(close(snap.deferred_value, 110.0))
+        self.assertTrue(close(snap.free_value, 0.0))
         self.assertTrue(close(snap.ptf5[BONDS], 110.0))
         self.assertTrue(close(snap.ptf5[STOCKS], 100.0))
 

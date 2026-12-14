@@ -1036,9 +1036,27 @@ fn run_tax_projection(
                 ("financialGainLoss", snap.gain),
                 ("tax", snap.tax),
                 ("yieldTax", snap.yield_tax),
+                ("rebalanceTax", snap.rebalance_tax),
+                ("incomeTax", snap.ordinary_tax),
+                ("yieldBase", snap.yield_base),
+                ("incomeBase", snap.ordinary_base),
+                ("gainBase", snap.gain_base),
+                ("taxBasis", snap.tax_basis),
+                ("taxableValue", snap.taxable_value),
+                ("deferredValue", snap.deferred_value),
+                ("freeValue", snap.free_value),
             ];
             for (variable, value) in scalars {
                 write_csv_line(csv, id, period, variable, "", value)?;
+            }
+            for asset in 0..n {
+                let income = snap.yield_income.get(asset).copied().unwrap_or(0.0);
+                if income.abs() <= 1e-9 {
+                    continue;
+                }
+                let amount = snap.yield_amount.get(asset).copied().unwrap_or(0.0);
+                write_csv_line(csv, id, period, "yieldAmount", &names[asset], amount)?;
+                write_csv_line(csv, id, period, "yieldIncome", &names[asset], income)?;
             }
         }
         if let Some(audit) = outputs.audit.as_mut() {

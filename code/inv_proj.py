@@ -667,6 +667,21 @@ class Projection(Observable):
         self.financialGainLoss = snap.gain
         self.taxPaid = snap.tax
         self.yieldTax = snap.yield_tax
+        self.rebalanceTax = snap.rebalance_tax
+        self.incomeTax = snap.ordinary_tax
+        self.yieldBase = snap.yield_base
+        self.incomeBase = snap.ordinary_base
+        self.gainBase = snap.gain_base
+        self.taxBasis = snap.tax_basis
+        self.taxableValue = snap.taxable_value
+        self.deferredValue = snap.deferred_value
+        self.freeValue = snap.free_value
+        self.yieldAmount = {}
+        self.yieldIncome = {}
+        for asset_id, amount, income in zip(self._tax_ids, snap.yield_amount, snap.yield_income):
+            if income > 1e-9:
+                self.yieldAmount[asset_id] = amount
+                self.yieldIncome[asset_id] = income
         self.notifyObservers(step=ps.EOP)
 
     def processPeriod(self, period):
@@ -983,6 +998,19 @@ class CSV_Observer(Observer):
         if "taxPaid" in observed.__dict__:
             newLine("tax", "", observed.taxPaid)
             newLine("yieldTax", "", observed.yieldTax)
+            newLine("rebalanceTax", "", observed.rebalanceTax)
+            newLine("incomeTax", "", observed.incomeTax)
+            newLine("yieldBase", "", observed.yieldBase)
+            newLine("incomeBase", "", observed.incomeBase)
+            newLine("gainBase", "", observed.gainBase)
+            newLine("taxBasis", "", observed.taxBasis)
+            newLine("taxableValue", "", observed.taxableValue)
+            newLine("deferredValue", "", observed.deferredValue)
+            newLine("freeValue", "", observed.freeValue)
+            for asset_id, income in getattr(observed, "yieldIncome", {}).items():
+                label = asset_names.get(asset_id, asset_id)
+                newLine("yieldAmount", label, observed.yieldAmount.get(asset_id, 0.0))
+                newLine("yieldIncome", label, income)
 
     def save(self, observed):
 
