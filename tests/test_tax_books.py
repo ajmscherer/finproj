@@ -138,6 +138,38 @@ class TaxBookTests(unittest.TestCase):
         self.assertTrue(close(opened.basis[STOCKS], 102.0))
         self.assertTrue(close(snap.tax_basis, 102.0))
 
+    def test_taxable_keeps_enough_to_pay_yield_tax(self) -> None:
+        shares = [(0.05, 0.95, 0.0)] * 3
+        spec = TaxSpec(0.20, 0.20, [0.0, 0.0, 0.02], shares, [1.0, 1.0, 1.0])
+        opened = TaxBooks.open([0.0, 0.0, 1000.0], [(STOCKS, 100.0)], spec, CASH, BONDS, BONDS)
+        snap = advance_books(opened, -70.0, [0.0, 0.0, 0.0])
+        taxable = snap.segment_value[TaxSegment.TAXABLE]
+        self.assertGreaterEqual(taxable, 0.01)
+        self.assertLess(taxable, 0.02)
+        self.assertTrue(close(snap.yield_tax, 0.20), snap.yield_tax)
+        self.assertGreater(snap.ordinary_tax, 0.0)
+        self.assertGreater(snap.segment_value[TaxSegment.TAX_DEFERRED], 0.0)
+
+    def test_taxable_keeps_enough_to_pay_gains_tax(self) -> None:
+        shares = [(0.5, 0.5, 0.0)] * 3
+        spec = TaxSpec(0.0, 0.20, [0.0, 0.0, 0.0], shares, [1.0, 1.0, 0.0])
+        opened = TaxBooks.open([0.0, 0.0, 200.0], MIX, spec, CASH, BONDS, BONDS)
+        snap = advance_books(opened, -90.0, [0.0, 0.0, 0.0])
+        taxable = snap.segment_value[TaxSegment.TAXABLE]
+        self.assertGreaterEqual(taxable, 0.01)
+        self.assertLess(taxable, 0.02)
+        self.assertGreater(snap.rebalance_tax, 0.0)
+        self.assertGreater(snap.segment_value[TaxSegment.TAX_DEFERRED], 0.0)
+
+    def test_taxable_still_funds_spending_it_can_cover(self) -> None:
+        shares = [(0.5, 0.5, 0.0)] * 3
+        spec = TaxSpec(0.20, 0.20, [0.0, 0.0, 0.02], shares, [1.0, 1.0, 1.0])
+        opened = TaxBooks.open([0.0, 0.0, 1000.0], [(STOCKS, 100.0)], spec, CASH, BONDS, BONDS)
+        snap = advance_books(opened, -100.0, [0.0, 0.0, 0.0])
+        self.assertTrue(close(snap.segment_value[TaxSegment.TAXABLE], 398.0), snap.segment_value)
+        self.assertTrue(close(snap.ordinary_tax, 0.0))
+        self.assertTrue(close(snap.yield_tax, 2.0))
+
     def test_segments_keep_their_own_mix(self) -> None:
         start = [0.0, 100.0, 100.0]
         shares = [(1, 0, 0), (0, 1, 0), (1, 0, 0)]

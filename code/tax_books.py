@@ -362,7 +362,77 @@ def _gross_for(
     return gross
 
 
-def _route(books: TaxBooks, flow: float) -> list[float]:
+# One cent stays in the taxable sleeve after its own income tax and gains tax,
+# when a later sleeve can take the rest of the spending.
+_TAXABLE_KEEP = 0.01
+
+
+def _taxable_after_tax(books: TaxBooks, returns: list[float], gross: float) -> float:
+    """Taxable sleeve value after withdrawing `gross` and paying this year's taxes."""
+    segment = TaxSegment.TAXABLE
+    basis = list(books.basis)
+    bop, held, mixed, _contributions, _withdrawals, _depletion, _gap = _pre_return(
+        books.lines[segment],
+        -gross,
+        books.liquidity,
+        books.shortfall,
+        books.targets[segment],
+    )
+    _paid, basis, _sold = _sale_tax(
+        bop, held, basis, _clip_rate(books.spec.capital_gain_tax)
+    )
+    basis, realized = _realize(held, mixed, basis)
+    market = [
+        _grow(value, returns[index] if index < len(returns) else 0.0)
+        for index, value in enumerate(mixed)
+    ]
+    market_gain = _total(market) - _total(mixed)
+    grown, basis, _paid, _income, _amounts, _incomes = _apply_yield(
+        market,
+        basis,
+        books.spec.yields,
+        _clip_rate(books.spec.yield_income_tax_rate),
+    )
+    if market_gain >= 0.0:
+        refill = min(books.buffers[segment] - grown[books.liquidity], market_gain)
+        moved = _clone(grown)
+        moved[books.liquidity] += refill
+        moved[books.replenishment] -= refill
+        finished = _clone(moved)
+        _rebalance(finished, books.targets[segment])
+        basis, refill_pnl = _realize(grown, moved, basis)
+        basis, trade_pnl = _realize(moved, finished, basis)
+        realized += refill_pnl + trade_pnl
+    else:
+        finished = _clone(grown)
+    paid = _clip_rate(books.spec.capital_gain_tax) * max(realized, 0.0)
+    if paid > 0.0:
+        finished[books.liquidity] -= paid
+    return _total(finished)
+
+
+def _taxable_room(books: TaxBooks, returns: list[float]) -> float:
+    """Largest taxable withdrawal that leaves the sleeve able to pay its taxes."""
+    value = max(_total(books.lines[TaxSegment.TAXABLE]), 0.0)
+    keep = min(_TAXABLE_KEEP, value)
+    if value <= 0.0 or _taxable_after_tax(books, returns, 0.0) < keep:
+        return 0.0
+    if _taxable_after_tax(books, returns, value) >= keep:
+        return value
+    low = 0.0
+    high = value
+    for _ in range(48):
+        mid = (low + high) / 2.0
+        if _taxable_after_tax(books, returns, mid) >= keep:
+            low = mid
+        else:
+            high = mid
+    if _taxable_after_tax(books, returns, low) < keep:
+        return 0.0
+    return low
+
+
+def _route(books: TaxBooks, flow: float, returns: list[float]) -> list[float]:
     """Route a flow through the tax books."""
     if flow >= 0:
         return [flow, 0.0, 0.0]
@@ -380,6 +450,8 @@ def _route(books: TaxBooks, flow: float) -> list[float]:
         if need <= 1e-6:
             break
         gross = _gross_for(books, segment, need, segment == last)
+        if segment == TaxSegment.TAXABLE and segment != last:
+            gross = min(gross, _taxable_room(books, returns))
         grosses[segment] = gross
         need -= _net_of(books, segment, gross)
     if need > 1e-4:
@@ -403,7 +475,7 @@ def _blank(n_assets: int) -> list[float]:
 def advance_books(books: TaxBooks, flow: float, returns: list[float]) -> YearSnap:
     """Advance the tax books for one year. `returns` are decimal rates, already floored at -100%."""
     n_assets = len(books.lines[TaxSegment.TAXABLE])
-    flows = _route(books, flow)
+    flows = _route(books, flow, returns)
     stages = {stage: _blank(n_assets) for stage in ys}
     contributions = 0.0
     withdrawals = 0.0

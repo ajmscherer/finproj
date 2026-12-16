@@ -216,7 +216,7 @@ impl TaxBooks {
 
     pub fn advance(&mut self, flow: f64, returns: &[f64]) -> Result<YearSnap, String> {
         let n_assets = self.lines[TaxSegment::Taxable.index()].len();
-        let flows = self.route(flow);
+        let flows = self.route(flow, returns);
         let mut stages = vec![vec![0.0; n_assets]; YearStage::ALL.len()];
         let mut contributions = 0.0;
         let mut withdrawals = 0.0;
@@ -389,7 +389,86 @@ impl TaxBooks {
         })
     }
 
-    fn route(&self, flow: f64) -> Vec<f64> {
+    /// One cent stays after the taxable sleeve pays its income tax and gains tax,
+    /// when a later sleeve can take the rest of the spending.
+    fn taxable_after_tax(&self, returns: &[f64], gross: f64) -> f64 {
+        let segment = TaxSegment::Taxable;
+        let mut basis = self.basis.clone();
+        let lines = &self.lines[segment.index()];
+        let Ok((bop, held, mixed, _taken, _short)) =
+            pre_return(lines, -gross, self.liquidity, self.shortfall, &self.targets[segment.index()])
+        else {
+            return 0.0;
+        };
+        let (_paid, after_sale, _sold) =
+            sale_tax_of(&bop, &held, &basis, clip_rate(self.spec.capital_gain_tax));
+        basis = after_sale;
+        let (after_mix, mix_pnl) = realize(&held, &mixed, &basis);
+        basis = after_mix;
+        let mut realized = mix_pnl;
+        let market: Vec<f64> = mixed
+            .iter()
+            .enumerate()
+            .map(|(index, value)| grow_sleeve(*value, returns.get(index).copied().unwrap_or(0.0)))
+            .collect();
+        let market_gain = total(&market) - total(&mixed);
+        let (grown, after_yield, _paid, _income, _amounts, _incomes) = apply_yield(
+            &market,
+            &basis,
+            &self.spec.yields,
+            clip_rate(self.spec.yield_income_tax_rate),
+        );
+        basis = after_yield;
+        let mut finished = if market_gain >= 0.0 {
+            let refill = (self.buffers[segment.index()] - grown[self.liquidity]).min(market_gain);
+            let mut moved = grown.clone();
+            moved[self.liquidity] += refill;
+            moved[self.replenishment] -= refill;
+            let mut done = moved.clone();
+            if rebalance(&mut done, &self.targets[segment.index()]).is_err() {
+                return 0.0;
+            }
+            let (after_refill, refill_pnl) = realize(&grown, &moved, &basis);
+            let (_updated, trade_pnl) = realize(&moved, &done, &after_refill);
+            realized += refill_pnl + trade_pnl;
+            done
+        } else {
+            grown
+        };
+        let paid = clip_rate(self.spec.capital_gain_tax) * realized.max(0.0);
+        if paid > 0.0 {
+            finished[self.liquidity] -= paid;
+        }
+        total(&finished)
+    }
+
+    fn taxable_room(&self, returns: &[f64]) -> f64 {
+        let value = total(&self.lines[TaxSegment::Taxable.index()]).max(0.0);
+        let keep = 0.01_f64.min(value);
+        if value <= 0.0 || self.taxable_after_tax(returns, 0.0) < keep {
+            return 0.0;
+        }
+        if self.taxable_after_tax(returns, value) >= keep {
+            return value;
+        }
+        let mut low = 0.0;
+        let mut high = value;
+        for _ in 0..48 {
+            let mid = (low + high) / 2.0;
+            if self.taxable_after_tax(returns, mid) >= keep {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        if self.taxable_after_tax(returns, low) < keep {
+            0.0
+        } else {
+            low
+        }
+    }
+
+    fn route(&self, flow: f64, returns: &[f64]) -> Vec<f64> {
         if flow >= 0.0 {
             return vec![flow, 0.0, 0.0];
         }
@@ -407,7 +486,10 @@ impl TaxBooks {
             if need <= 1e-6 {
                 break;
             }
-            let gross = self.gross_for(segment, need, segment == last);
+            let mut gross = self.gross_for(segment, need, segment == last);
+            if segment == TaxSegment::Taxable && segment != last {
+                gross = gross.min(self.taxable_room(returns));
+            }
             grosses[segment.index()] = gross;
             need -= self.net_of(segment, gross);
         }

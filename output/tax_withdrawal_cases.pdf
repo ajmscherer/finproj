@@ -3,7 +3,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Count 4 /Kids [6 0 R 8 0 R 10 0 R 12 0 R] >>
+<< /Type /Pages /Count 6 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -12,131 +12,132 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 9919 >>
+<< /Length 10019 >>
 stream
 1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
 BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
 0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
 BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
-BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (1  /  4) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (1  /  6) Tj ET
 BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Where the $70,000 comes from) Tj ET
 BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (Year 1 of one projection, run through the Python engine. Price return is held at 0% so each figure can be checked by) Tj ET
 BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 668.00 Tm (hand.) Tj ET
 0.957 0.969 0.973 rg 48.00 607.00 516.00 53.00 re f
 0.106 0.227 0.294 rg 48.00 607.00 3.00 53.00 re f
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 640.50 Tm (Every path uses the example portfolio: $1,000,000, half stocks and half money market, ordinary and gains tax of) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 627.50 Tm (20%, stock yield 2%, money-market yield 6%, and a $70,000 expense. Case 1 uses the example sleeve split. Cases) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 614.50 Tm (2 and 3 change only that split, so the expense continues into the next sleeve.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 640.50 Tm (Cases 1 to 3 use the example portfolio: $1,000,000, half stocks and half money market, ordinary and gains tax of) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 627.50 Tm (20%, and a $70,000 expense. Basis equals value, so those withdrawals realize no capital gain. Cases 4 and 5 put) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 614.50 Tm (the taxable money in bonds with zero basis. A withdrawal sells those bonds, and the whole sale is a capital gain.) Tj ET
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 579.00 Tm (HELD CONSTANT) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 574.00 m 564.00 574.00 l S
 BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 552.00 Tm (Starting capital) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 154.00 552.00 Tm ($1,000,000) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 330.00 552.00 Tm (Expense) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 430.00 552.00 Tm ($70,000) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 552.00 Tm ($1,000,000) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 552.00 Tm (Price return) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 464.00 552.00 Tm (0%) Tj ET
 0.965 0.976 0.980 rg 48.00 526.00 516.00 20.00 re f
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 532.00 Tm (Mix) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 154.00 532.00 Tm (50% stocks, 50% money market) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 330.00 532.00 Tm (Price return) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 430.00 532.00 Tm (0%) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 512.00 Tm (Ordinary tax) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 154.00 512.00 Tm (20%) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 330.00 512.00 Tm (Gains tax) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 430.00 512.00 Tm (20%) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 532.00 Tm (Ordinary tax) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 532.00 Tm (20%) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 532.00 Tm (Gains tax) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 464.00 532.00 Tm (20%) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 512.00 Tm (Cash buffer) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 512.00 Tm ($0.00) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 512.00 Tm (Cases 1 to 3 expense) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 464.00 512.00 Tm ($70,000) Tj ET
 0.965 0.976 0.980 rg 48.00 486.00 516.00 20.00 re f
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 492.00 Tm (Yields) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 154.00 492.00 Tm (stocks 2%, money market 6%) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 330.00 492.00 Tm (Cash buffer) Tj ET
-BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 430.00 492.00 Tm ($0.00) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 492.00 Tm (Yields in cases 1 to 3) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 492.00 Tm (stocks 2%, money market 6%) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 492.00 Tm (Yields in cases 4 and 5) Tj ET
+BT /Helvetica 9.00 Tf 0.133 0.145 0.157 rg 1 0 0 1 464.00 492.00 Tm (none) Tj ET
 0.80 w 0.106 0.227 0.294 RG 48.00 566.00 m 564.00 566.00 l S
 0.80 w 0.106 0.227 0.294 RG 48.00 486.00 m 564.00 486.00 l S
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 462.00 Tm (ORDER INSIDE THE YEAR) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 457.00 m 564.00 457.00 l S
 BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 436.00 Tm (1.) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 436.00 Tm (The expense is taken from taxable, then tax-deferred, then tax-free.) Tj ET
-BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 420.00 Tm (2.) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 420.00 Tm (Inside a sleeve, cash pays first. The rest is charged to bonds, the shortfall asset.) Tj ET
-BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 404.00 Tm (3.) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 404.00 Tm (A taxable withdrawal is grossed up for gains tax. Basis starts equal to value, and the charge lands on bonds that start) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 391.00 Tm (at zero, so that gains tax is $0.00.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 436.00 Tm (Taxable sets aside the yield tax and capital-gains tax this withdrawal would leave it owing, plus one cent, when a later) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 423.00 Tm (sleeve can take the rest.) Tj ET
+BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 407.00 Tm (2.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 407.00 Tm (The expense is taken from what remains of taxable, then from tax-deferred, then from tax-free.) Tj ET
+BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 391.00 Tm (3.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 391.00 Tm (Inside a sleeve, cash pays first. The rest is charged to bonds, the shortfall asset.) Tj ET
 BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 375.00 Tm (4.) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 375.00 Tm (A deferred withdrawal is grossed up: gross = net / \(1 - 0.20\).) Tj ET
-BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 359.00 Tm (5.) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 359.00 Tm (A tax-free withdrawal is one dollar out for one dollar received.) Tj ET
-BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 343.00 Tm (6.) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 343.00 Tm (Yield is taxed only in the taxable sleeve, after the expense, at the ordinary rate. The tax comes off the asset, and the) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 330.00 Tm (full income is added to its basis.) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 305.00 Tm (THE THREE PATHS) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 300.00 m 564.00 300.00 l S
-0.902 0.933 0.941 rg 48.00 273.00 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 279.00 Tm (Case) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 208.21 279.00 Tm (Taxable) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 283.10 279.00 Tm (Deferred) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 362.88 279.00 Tm (Tax-free) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 428.87 279.00 Tm (Ordinary tax) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 525.10 279.00 Tm (Yield tax) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 259.50 Tm (1 Taxable covers it) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 195.47 259.50 Tm ($70,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 294.73 259.50 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 372.73 259.50 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 454.73 259.50 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 259.50 Tm ($2,666.67) Tj ET
-0.965 0.976 0.980 rg 48.00 234.00 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 240.00 Tm (2 Then deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 195.47 240.00 Tm ($50,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 273.47 240.00 Tm ($25,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 372.73 240.00 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 438.19 240.00 Tm ($5,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 240.00 Tm ($400.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 220.50 Tm (3 Then tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 195.47 220.50 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 273.47 220.50 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 351.47 220.50 Tm ($34,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 438.19 220.50 Tm ($4,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 220.50 Tm ($160.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 292.00 m 564.00 292.00 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 214.50 m 564.00 214.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 273.00 m 564.00 273.00 l S
-BT /Helvetica 8.50 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 194.50 Tm (Gross dollars taken from each sleeve. The household receives $70,000 in every case. A larger gross is the tax on that withdrawal.) Tj ET
-0.902 0.933 0.941 rg 48.00 169.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 175.50 Tm (Case) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 245.76 175.50 Tm (Taxable end) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 374.66 175.50 Tm (Deferred end) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 510.43 175.50 Tm (Tax-free end) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 156.00 Tm (1) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 244.74 156.00 Tm ($260,666.67) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 376.74 156.00 Tm ($333,333.33) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 156.00 Tm ($333,333.33) Tj ET
-0.965 0.976 0.980 rg 48.00 130.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 136.50 Tm (2) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 255.62 136.50 Tm (\($400.00\)) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 376.74 136.50 Tm ($925,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 136.50 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 117.00 Tm (3) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 255.62 117.00 Tm (\($160.00\)) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 402.73 117.00 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 117.00 Tm ($926,000.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 188.50 m 564.00 188.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 111.00 m 564.00 111.00 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 169.50 m 564.00 169.50 l S
-BT /Helvetica 8.50 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 91.00 Tm (A sleeve ends a few dollars below zero when its yield tax is paid after it has already funded its share of the expense. Each engine figure) Tj ET
-BT /Helvetica 8.50 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 79.00 Tm (on the following pages matches the hand calculation within one cent.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 375.00 Tm (A sale of taxable bonds with a gain is grossed up. With zero basis and a 20% gains rate, the household keeps 80) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 362.00 Tm (cents of each dollar sold.) Tj ET
+BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 346.00 Tm (5.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 346.00 Tm (A deferred withdrawal is grossed up: gross = net / \(1 - 0.20\). A tax-free withdrawal is one dollar out for one dollar) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 333.00 Tm (received.) Tj ET
+BT /Helvetica-Bold 9.50 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 317.00 Tm (6.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 317.00 Tm (Yield is taxed only in the taxable sleeve, after the expense. Cases 4 and 5 have no yield, so the only taxable-sleeve) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 66.00 304.00 Tm (tax is the capital gain.) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 285.00 Tm (CASES 1 TO 3, NO CAPITAL GAIN) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 280.00 m 564.00 280.00 l S
+0.902 0.933 0.941 rg 48.00 253.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 259.00 Tm (Case) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 192.21 259.00 Tm (From taxable) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 269.77 259.00 Tm (From deferred) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 354.88 259.00 Tm (From tax-free) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 436.87 259.00 Tm (Ordinary tax) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 525.10 259.00 Tm (Yield tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 239.50 Tm (1 Taxable covers it) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 199.47 239.50 Tm ($70,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 302.73 239.50 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 384.73 239.50 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 462.73 239.50 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 239.50 Tm ($2,666.67) Tj ET
+0.965 0.976 0.980 rg 48.00 214.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 220.00 Tm (2 Then deferred) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 199.47 220.00 Tm ($49,599.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 281.47 220.00 Tm ($25,500.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 384.73 220.00 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 446.19 220.00 Tm ($5,100.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 220.00 Tm ($400.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 200.50 Tm (3 Then tax-free) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 199.47 200.50 Tm ($19,839.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 281.47 200.50 Tm ($20,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 363.47 200.50 Tm ($34,160.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 446.19 200.50 Tm ($4,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 200.50 Tm ($160.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 272.00 m 564.00 272.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 194.50 m 564.00 194.50 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 253.00 m 564.00 253.00 l S
+BT /Helvetica 8.50 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 174.50 Tm (Spending taken from each sleeve. Yield tax stays in taxable. Ordinary tax is the extra gross taken from deferred. The household receives) Tj ET
+BT /Helvetica 8.50 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 162.50 Tm ($70,000.) Tj ET
+0.902 0.933 0.941 rg 48.00 139.50 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 145.50 Tm (Case) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 245.76 145.50 Tm (Taxable end) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 374.66 145.50 Tm (Deferred end) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 510.43 145.50 Tm (Tax-free end) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 126.00 Tm (1) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 244.74 126.00 Tm ($260,666.67) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 376.74 126.00 Tm ($333,333.33) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 126.00 Tm ($333,333.33) Tj ET
+0.965 0.976 0.980 rg 48.00 100.50 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 106.50 Tm (2) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 270.73 106.50 Tm ($0.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 376.74 106.50 Tm ($924,499.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 106.50 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 87.00 Tm (3) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 270.73 87.00 Tm ($0.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 402.73 87.00 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 87.00 Tm ($925,839.99) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 158.50 m 564.00 158.50 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 81.00 m 564.00 81.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 139.50 m 564.00 139.50 l S
 endstream
 endobj
 6 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
 endobj
 7 0 obj
-<< /Length 8993 >>
+<< /Length 8065 >>
 stream
 1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
 BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
 0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
 BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
-BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (2  /  4) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (2  /  6) Tj ET
 BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 1) Tj ET
-BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (The taxable sleeve covers the expense. Shares \(0.5, 0.5, 0.5\), rescaled to one third each.) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (The taxable sleeve covers the expense and its yield tax. Shares \(0.5, 0.5, 0.5\), one third each. Basis equals value.) Tj ET
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 658.00 Tm (OPENING VALUE) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 653.00 m 564.00 653.00 l S
 0.902 0.933 0.941 rg 48.00 626.00 516.00 19.00 re f
@@ -158,11 +159,11 @@ BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 354.00 573.50 Tm ($1,000,000 
 0.40 w 0.816 0.855 0.878 RG 48.00 626.00 m 564.00 626.00 l S
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 543.50 Tm (WHO PAYS) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 538.50 m 564.00 538.50 l S
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 517.50 Tm (Taxable holds $333,333.33, which covers $70,000. The engine assigns the whole expense to that sleeve. No gains tax is) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 504.50 Tm (due on the withdrawal.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 517.50 Tm (Taxable holds $333,333.33. After the yield tax it still covers $70,000. Deferred and tax-free are not used. The gain base is) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 504.50 Tm ($0.00.) Tj ET
 0.902 0.933 0.941 rg 48.00 482.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 488.50 Tm (Sleeve) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 335.76 488.50 Tm (Gross taken) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 488.50 Tm () Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 359.78 488.50 Tm (Spent) Tj ET
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 488.50 Tm (Engine) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 469.00 Tm (Taxable) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 339.47 469.00 Tm ($70,000.00) Tj ET
@@ -181,150 +182,29 @@ BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 410.50 Tm ($0.00) Tj E
 0.80 w 0.106 0.227 0.294 RG 48.00 501.50 m 564.00 501.50 l S
 0.80 w 0.106 0.227 0.294 RG 48.00 404.50 m 564.00 404.50 l S
 0.40 w 0.816 0.855 0.878 RG 48.00 482.50 m 564.00 482.50 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 380.50 Tm (YIELD TAX, TAXABLE SLEEVE ONLY) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 380.50 Tm (YIELD TAX) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 375.50 m 564.00 375.50 l S
 0.902 0.933 0.941 rg 48.00 348.50 516.00 19.00 re f
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 354.50 Tm (Step) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 194.00 354.50 Tm (Calculation) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 204.00 354.50 Tm (Calculation) Tj ET
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 433.55 354.50 Tm (Result) Tj ET
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 354.50 Tm (Engine) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 335.00 Tm (Stock income) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 335.00 Tm ($166,666.67 \327 2%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 204.00 335.00 Tm ($166,666.67 \327 2%) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 420.19 335.00 Tm ($3,333.33) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 335.00 Tm () Tj ET
 0.965 0.976 0.980 rg 48.00 309.50 516.00 19.50 re f
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 315.50 Tm (Money-market income) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 315.50 Tm ($166,666.67 \327 6%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 204.00 315.50 Tm ($166,666.67 \327 6%) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 415.47 315.50 Tm ($10,000.00) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 315.50 Tm () Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 296.00 Tm (Income taxed) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 296.00 Tm () Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 415.47 296.00 Tm ($13,333.33) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 296.00 Tm ($13,333.33) Tj ET
-0.965 0.976 0.980 rg 48.00 270.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 276.50 Tm (Tax at 20%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 276.50 Tm () Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 420.19 276.50 Tm ($2,666.67) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 276.50 Tm ($2,666.67) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 367.50 m 564.00 367.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 270.50 m 564.00 270.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 348.50 m 564.00 348.50 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 246.50 Tm (VALUE AT YEAR END) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 241.50 m 564.00 241.50 l S
-0.902 0.933 0.941 rg 48.00 214.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 220.50 Tm (Sleeve) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 174.00 220.50 Tm (Worked from the opening value) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 220.50 Tm (Engine) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 201.00 Tm (Taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 201.00 Tm (opening - $70,000 - yield tax) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 201.00 Tm ($260,666.67) Tj ET
-0.965 0.976 0.980 rg 48.00 175.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 181.50 Tm (Tax-deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 181.50 Tm (unchanged) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 181.50 Tm ($333,333.33) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 162.00 Tm (Tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 162.00 Tm (unchanged) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 162.00 Tm ($333,333.33) Tj ET
-0.965 0.976 0.980 rg 48.00 136.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 142.50 Tm (Portfolio) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 142.50 Tm ($1,000,000 - $70,000 - yield tax) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 142.50 Tm ($927,333.33) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 233.50 m 564.00 233.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 136.50 m 564.00 136.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 214.50 m 564.00 214.50 l S
-0.957 0.969 0.973 rg 48.00 75.50 516.00 53.00 re f
-0.106 0.227 0.294 rg 48.00 75.50 3.00 53.00 re f
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 109.00 Tm (Stocks and money market are rebalanced to half and half after the yield tax. Bonds, with a 0% target, keep the) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 96.00 Tm ($70,000 charge. The one-third split is a repeating fraction; the engine keeps full precision, and the cents above are) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 83.00 Tm (that result.) Tj ET
-endstream
-endobj
-8 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
-endobj
-9 0 obj
-<< /Length 8969 >>
-stream
-1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
-BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
-0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
-BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
-BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (3  /  4) Tj ET
-BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 2) Tj ET
-BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (Taxable runs out, so the tax-deferred sleeve pays the rest. Shares \(0.05, 0.95, 0\).) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 658.00 Tm (OPENING VALUE) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 653.00 m 564.00 653.00 l S
-0.902 0.933 0.941 rg 48.00 626.00 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 632.00 Tm (Sleeve) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 295.33 632.00 Tm (Engine) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 334.00 632.00 Tm (Check) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 612.50 Tm (Taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 279.47 612.50 Tm ($50,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 612.50 Tm ($1,000,000 \327 5%) Tj ET
-0.965 0.976 0.980 rg 48.00 587.00 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 593.00 Tm (Tax-deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 274.74 593.00 Tm ($950,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 593.00 Tm ($1,000,000 \327 95%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 573.50 Tm (Tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 300.73 573.50 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 573.50 Tm (none of this portfolio) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 645.00 m 564.00 645.00 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 567.50 m 564.00 567.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 626.00 m 564.00 626.00 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 543.50 Tm (WHO PAYS) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 538.50 m 564.00 538.50 l S
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 517.50 Tm (Taxable can deliver only its $50,000. Basis equals value, so there is no gains gross-up. The remaining $20,000 is grossed) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 504.50 Tm (up on the deferred sleeve.) Tj ET
-0.902 0.933 0.941 rg 48.00 482.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 488.50 Tm (Step) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 184.00 488.50 Tm (Calculation) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 430.55 488.50 Tm (Result) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 488.50 Tm (Engine) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 469.00 Tm (From taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 469.00 Tm (the whole sleeve) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 412.47 469.00 Tm ($50,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 469.00 Tm ($50,000.00) Tj ET
-0.965 0.976 0.980 rg 48.00 443.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 449.50 Tm (Net still needed) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 449.50 Tm ($70,000 - $50,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 412.47 449.50 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 449.50 Tm () Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 430.00 Tm (Deferred gross) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 430.00 Tm ($20,000 / \(1 - 0.20\)) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 412.47 430.00 Tm ($25,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 430.00 Tm ($25,000.00) Tj ET
-0.965 0.976 0.980 rg 48.00 404.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 410.50 Tm (Ordinary tax) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 410.50 Tm ($25,000 \327 20%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.19 410.50 Tm ($5,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 410.50 Tm ($5,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 391.00 Tm (From tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 391.00 Tm (not reached) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 433.73 391.00 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 391.00 Tm ($0.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 501.50 m 564.00 501.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 385.00 m 564.00 385.00 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 482.50 m 564.00 482.50 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 361.00 Tm (YIELD TAX, ON WHAT THE TAXABLE SLEEVE STILL HOLDS) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 356.00 m 564.00 356.00 l S
-0.902 0.933 0.941 rg 48.00 329.00 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 335.00 Tm (Step) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 164.00 335.00 Tm (Calculation) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 445.55 335.00 Tm (Result) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 335.00 Tm (Engine) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 315.50 Tm (Income) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 164.00 315.50 Tm ($25,000.00 \327 2% + $25,000.00 \327 6%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 432.19 315.50 Tm ($2,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 315.50 Tm ($2,000.00) Tj ET
-0.965 0.976 0.980 rg 48.00 290.00 516.00 19.50 re f
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 296.00 Tm (Tax at 20%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 164.00 296.00 Tm () Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 439.28 296.00 Tm ($400.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 296.00 Tm ($400.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 348.00 m 564.00 348.00 l S
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 204.00 296.00 Tm ($13,333.33 \327 20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 420.19 296.00 Tm ($2,666.67) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 296.00 Tm ($2,666.67) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 367.50 m 564.00 367.50 l S
 0.80 w 0.106 0.227 0.294 RG 48.00 290.00 m 564.00 290.00 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 329.00 m 564.00 329.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 348.50 m 564.00 348.50 l S
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 266.00 Tm (VALUE AT YEAR END) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 261.00 m 564.00 261.00 l S
 0.902 0.933 0.941 rg 48.00 234.00 516.00 19.00 re f
@@ -332,167 +212,375 @@ BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 240.00 Tm (Sleeve)
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 194.00 240.00 Tm (Worked total) Tj ET
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 240.00 Tm (Engine) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 220.50 Tm (Taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 220.50 Tm ($50,000 - $50,000 - $400) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 521.62 220.50 Tm (\($400.00\)) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 220.50 Tm (opening - $70,000 - yield tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 220.50 Tm ($260,666.67) Tj ET
 0.965 0.976 0.980 rg 48.00 195.00 516.00 19.50 re f
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 201.00 Tm (Tax-deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 201.00 Tm ($950,000 - $25,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 201.00 Tm ($925,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 201.00 Tm (unchanged) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 201.00 Tm ($333,333.33) Tj ET
 BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 181.50 Tm (Tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 181.50 Tm (unused) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 181.50 Tm ($0.00) Tj ET
-0.965 0.976 0.980 rg 48.00 156.00 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 162.00 Tm (Gross withdrawn) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 162.00 Tm ($50,000 + $25,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 162.00 Tm ($75,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 181.50 Tm (unchanged) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 181.50 Tm ($333,333.33) Tj ET
 0.80 w 0.106 0.227 0.294 RG 48.00 253.00 m 564.00 253.00 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 156.00 m 564.00 156.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 175.50 m 564.00 175.50 l S
 0.40 w 0.816 0.855 0.878 RG 48.00 234.00 m 564.00 234.00 l S
-0.957 0.969 0.973 rg 48.00 108.00 516.00 40.00 re f
-0.106 0.227 0.294 rg 48.00 108.00 3.00 40.00 re f
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 128.50 Tm (The household still receives $70,000. The extra $5,000 that leaves the deferred sleeve is the ordinary tax. The extra) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 115.50 Tm ($400 is yield tax on the taxable stocks and money market.) Tj ET
+0.957 0.969 0.973 rg 48.00 127.50 516.00 40.00 re f
+0.106 0.227 0.294 rg 48.00 127.50 3.00 40.00 re f
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 148.00 Tm (Taxable ends at $260,666.67. The one-cent reserve is not binding, because the sleeve can pay the expense and the) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 135.00 Tm (yield tax.) Tj ET
 endstream
 endobj
-10 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
 endobj
-11 0 obj
-<< /Length 9464 >>
+9 0 obj
+<< /Length 5387 >>
 stream
 1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
 BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
 BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
 0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
 BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
-BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (4  /  4) Tj ET
-BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 3) Tj ET
-BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (Tax-deferred also runs out, so the tax-free sleeve pays the rest. Shares \(0.02, 0.02, 0.96\).) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 658.00 Tm (OPENING VALUE) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (3  /  6) Tj ET
+BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 2) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (Taxable keeps its yield tax, and the deferred sleeve pays the rest. Shares \(0.05, 0.95, 0\). No capital gain.) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 658.00 Tm (WHO PAYS) Tj ET
 0.60 w 0.816 0.855 0.878 RG 48.00 653.00 m 564.00 653.00 l S
-0.902 0.933 0.941 rg 48.00 626.00 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 632.00 Tm (Sleeve) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 295.33 632.00 Tm (Engine) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 334.00 632.00 Tm (Check) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 612.50 Tm (Taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 279.47 612.50 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 612.50 Tm ($1,000,000 \327 2%) Tj ET
-0.965 0.976 0.980 rg 48.00 587.00 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 593.00 Tm (Tax-deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 279.47 593.00 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 593.00 Tm ($1,000,000 \327 2%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 573.50 Tm (Tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 274.74 573.50 Tm ($960,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.00 573.50 Tm ($1,000,000 \327 96%) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 645.00 m 564.00 645.00 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 567.50 m 564.00 567.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 626.00 m 564.00 626.00 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 543.50 Tm (WHO PAYS) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 538.50 m 564.00 538.50 l S
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 517.50 Tm (Taxable delivers its $20,000. Deferred holds only $20,000 and is not the last sleeve, so the engine caps it there. After) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 504.50 Tm (ordinary tax, that $20,000 supplies $16,000 of spending. Tax-free covers the rest, with no tax.) Tj ET
-0.902 0.933 0.941 rg 48.00 482.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 488.50 Tm (Step) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 184.00 488.50 Tm (Calculation) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 435.55 488.50 Tm (Result) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 488.50 Tm (Engine) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 469.00 Tm (From taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 469.00 Tm (the whole sleeve) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 469.00 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 469.00 Tm ($20,000.00) Tj ET
-0.965 0.976 0.980 rg 48.00 443.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 449.50 Tm (Deferred gross) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 449.50 Tm (capped at the sleeve) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 449.50 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 449.50 Tm ($20,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 430.00 Tm (Net from deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 430.00 Tm ($20,000 \327 \(1 - 0.20\)) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 430.00 Tm ($16,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 430.00 Tm () Tj ET
-0.965 0.976 0.980 rg 48.00 404.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 410.50 Tm (Ordinary tax) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 410.50 Tm ($20,000 \327 20%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 422.19 410.50 Tm ($4,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 410.50 Tm ($4,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 391.00 Tm (Still needed) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 391.00 Tm ($70,000 - $20,000 - $16,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 391.00 Tm ($34,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 391.00 Tm () Tj ET
-0.965 0.976 0.980 rg 48.00 365.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 371.50 Tm (From tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 371.50 Tm (one dollar per dollar) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 371.50 Tm ($34,000.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 371.50 Tm ($34,000.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 501.50 m 564.00 501.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 365.50 m 564.00 365.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 482.50 m 564.00 482.50 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 341.50 Tm (YIELD TAX, TAXABLE SLEEVE ONLY) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 336.50 m 564.00 336.50 l S
-0.902 0.933 0.941 rg 48.00 309.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 315.50 Tm (Step) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 164.00 315.50 Tm (Calculation) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 445.55 315.50 Tm (Result) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 315.50 Tm (Engine) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 296.00 Tm (Income) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 164.00 296.00 Tm ($10,000.00 \327 2% + $10,000.00 \327 6%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 439.28 296.00 Tm ($800.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 296.00 Tm ($800.00) Tj ET
-0.965 0.976 0.980 rg 48.00 270.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 276.50 Tm (Tax at 20%) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 164.00 276.50 Tm () Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 439.28 276.50 Tm ($160.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 276.50 Tm ($160.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 328.50 m 564.00 328.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 270.50 m 564.00 270.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 309.50 m 564.00 309.50 l S
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 246.50 Tm (VALUE AT YEAR END) Tj ET
-0.60 w 0.816 0.855 0.878 RG 48.00 241.50 m 564.00 241.50 l S
-0.902 0.933 0.941 rg 48.00 214.50 516.00 19.00 re f
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 220.50 Tm (Sleeve) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 194.00 220.50 Tm (Worked total) Tj ET
-BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 220.50 Tm (Engine) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 201.00 Tm (Taxable) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 201.00 Tm ($20,000 - $20,000 - $160) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 521.62 201.00 Tm (\($160.00\)) Tj ET
-0.965 0.976 0.980 rg 48.00 175.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 181.50 Tm (Tax-deferred) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 181.50 Tm ($20,000 - $20,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 181.50 Tm ($0.00) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 162.00 Tm (Tax-free) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 162.00 Tm ($960,000 - $34,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 162.00 Tm ($926,000.00) Tj ET
-0.965 0.976 0.980 rg 48.00 136.50 516.00 19.50 re f
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 142.50 Tm (Gross withdrawn) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 142.50 Tm ($20,000 + $20,000 + $34,000) Tj ET
-BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 142.50 Tm ($74,000.00) Tj ET
-0.80 w 0.106 0.227 0.294 RG 48.00 233.50 m 564.00 233.50 l S
-0.80 w 0.106 0.227 0.294 RG 48.00 136.50 m 564.00 136.50 l S
-0.40 w 0.816 0.855 0.878 RG 48.00 214.50 m 564.00 214.50 l S
-0.957 0.969 0.973 rg 48.00 88.50 516.00 40.00 re f
-0.106 0.227 0.294 rg 48.00 88.50 3.00 40.00 re f
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 109.00 Tm (The household receives $70,000. The extra $4,000 is ordinary tax on the deferred withdrawal, and the extra $160 is) Tj ET
-BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 96.00 Tm (yield tax. Gains tax on the sale remains $0.00.) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 632.00 Tm (Yield tax is $400.00. Taxable keeps that tax and one cent, and spends $49,599.99. The remaining $20,400.01 is grossed) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 619.00 Tm (up on the deferred sleeve.) Tj ET
+0.902 0.933 0.941 rg 48.00 597.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 603.00 Tm (Step) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 184.00 603.00 Tm (Calculation) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 435.55 603.00 Tm (Result) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 603.00 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 583.50 Tm (Yield tax set aside) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 583.50 Tm ($25,000.00 \327 2% + $25,000.00 \327 6%, then) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 572.00 Tm (20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 429.28 583.50 Tm ($400.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 527.28 583.50 Tm ($400.00) Tj ET
+0.965 0.976 0.980 rg 48.00 546.50 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 552.50 Tm (From taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 552.50 Tm ($50,000.00 - $400.00 - $0.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 552.50 Tm ($49,599.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 552.50 Tm ($49,599.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 533.00 Tm (Deferred gross) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 533.00 Tm ($20,400.01 / \(1 - 0.20\)) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 533.00 Tm ($25,500.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 533.00 Tm ($25,500.01) Tj ET
+0.965 0.976 0.980 rg 48.00 507.50 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 513.50 Tm (Ordinary tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 513.50 Tm ($25,500.01 \327 20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 422.19 513.50 Tm ($5,100.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 513.50 Tm ($5,100.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 616.00 m 564.00 616.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 507.50 m 564.00 507.50 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 597.00 m 564.00 597.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 483.50 Tm (VALUE AT YEAR END) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 478.50 m 564.00 478.50 l S
+0.902 0.933 0.941 rg 48.00 451.50 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 457.50 Tm (Sleeve) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 194.00 457.50 Tm (Worked total) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 457.50 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 438.00 Tm (Taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 438.00 Tm (one cent after the yield tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 438.00 Tm ($0.01) Tj ET
+0.965 0.976 0.980 rg 48.00 412.50 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 418.50 Tm (Tax-deferred) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 418.50 Tm ($950,000.00 - $25,500.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 418.50 Tm ($924,499.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 399.00 Tm (Tax-free) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 399.00 Tm (unused) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 399.00 Tm ($0.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 470.50 m 564.00 470.50 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 393.00 m 564.00 393.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 451.50 m 564.00 451.50 l S
+0.957 0.969 0.973 rg 48.00 345.00 516.00 40.00 re f
+0.106 0.227 0.294 rg 48.00 345.00 3.00 40.00 re f
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 365.50 Tm (The household receives $70,000. The extra dollars from deferred are the ordinary tax. The $400 yield tax is paid) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 352.50 Tm (inside the taxable sleeve.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 5280 >>
+stream
+1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
+0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (4  /  6) Tj ET
+BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 3) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (Deferred also runs out, so tax-free pays the rest. Shares \(0.02, 0.02, 0.96\). No capital gain.) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 658.00 Tm (WHO PAYS) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 653.00 m 564.00 653.00 l S
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 632.00 Tm (Taxable keeps its $160.00 yield tax and one cent. Deferred is capped at its $20,000.00, which supplies $16,000.00 after) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 619.00 Tm (ordinary tax. Tax-free pays $34,160.01.) Tj ET
+0.902 0.933 0.941 rg 48.00 597.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 603.00 Tm (Step) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 184.00 603.00 Tm (Calculation) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 435.55 603.00 Tm (Result) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 603.00 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 583.50 Tm (From taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 583.50 Tm ($20,000.00 - $160.00 - $0.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 583.50 Tm ($19,839.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 583.50 Tm ($19,839.99) Tj ET
+0.965 0.976 0.980 rg 48.00 558.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 564.00 Tm (Deferred gross) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 564.00 Tm (capped at the sleeve) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 564.00 Tm ($20,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 564.00 Tm ($20,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 544.50 Tm (Ordinary tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 544.50 Tm ($20,000.00 \327 20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 422.19 544.50 Tm ($4,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 544.50 Tm ($4,000.00) Tj ET
+0.965 0.976 0.980 rg 48.00 519.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 525.00 Tm (From tax-free) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 525.00 Tm ($70,000 - $19,839.99 - $16,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 417.47 525.00 Tm ($34,160.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 525.00 Tm ($34,160.01) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 616.00 m 564.00 616.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 519.00 m 564.00 519.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 597.00 m 564.00 597.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 495.00 Tm (VALUE AT YEAR END) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 490.00 m 564.00 490.00 l S
+0.902 0.933 0.941 rg 48.00 463.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 469.00 Tm (Sleeve) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 194.00 469.00 Tm (Worked total) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 469.00 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 449.50 Tm (Taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 449.50 Tm (one cent after the yield tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 449.50 Tm ($0.01) Tj ET
+0.965 0.976 0.980 rg 48.00 424.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 430.00 Tm (Tax-deferred) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 430.00 Tm ($20,000 - $20,000) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 430.00 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 410.50 Tm (Tax-free) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 410.50 Tm ($960,000.00 - $34,160.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 410.50 Tm ($925,839.99) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 482.00 m 564.00 482.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 404.50 m 564.00 404.50 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 463.00 m 564.00 463.00 l S
+0.957 0.969 0.973 rg 48.00 356.50 516.00 40.00 re f
+0.106 0.227 0.294 rg 48.00 356.50 3.00 40.00 re f
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 377.00 Tm (The household receives $70,000. The extra $4,000 is ordinary tax. Gains tax remains $0.00 because basis equals) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 364.00 Tm (value.) Tj ET
 endstream
 endobj
 12 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 11 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
 endobj
+13 0 obj
+<< /Length 7505 >>
+stream
+1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
+0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (5  /  6) Tj ET
+BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 4) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (Capital-gains tax, and the taxable sleeve can cover the grossed-up sale. The expense here is $80,000, chosen so) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 668.00 Tm (the sale is a round $100,000.) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 644.00 Tm (WHAT IS DIFFERENT) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 639.00 m 564.00 639.00 l S
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 618.00 Tm (Taxable holds $250,000 of bonds. Basis is $0, so every dollar sold is a capital gain. Deferred holds $750,000 of stocks and) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 605.00 Tm (is not needed. There is no yield. A withdrawal is charged to bonds, which is why this sale, unlike cases 1 to 3, creates a) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 592.00 Tm (gain.) Tj ET
+0.902 0.933 0.941 rg 48.00 570.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 576.00 Tm () Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 335.33 576.00 Tm (Engine) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 374.00 576.00 Tm (Check) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 556.50 Tm (Taxable bonds) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 314.74 556.50 Tm ($250,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 374.00 556.50 Tm ($250,000.00) Tj ET
+0.965 0.976 0.980 rg 48.00 531.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 537.00 Tm (Bond basis) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 340.73 537.00 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 374.00 537.00 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 517.50 Tm (Tax-deferred stocks) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 314.74 517.50 Tm ($750,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 374.00 517.50 Tm ($750,000.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 589.00 m 564.00 589.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 511.50 m 564.00 511.50 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 570.00 m 564.00 570.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 487.50 Tm (THE GROSS-UP) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 482.50 m 564.00 482.50 l S
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 461.50 Tm (The gains rate is 20% and the basis is zero, so the household keeps 80% of the bonds sold. Delivering $80,000 takes a) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 448.50 Tm (sale of $80,000 / 0.80 = $100,000. The tax is the other $20,000.) Tj ET
+0.902 0.933 0.941 rg 48.00 426.50 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 432.50 Tm (Step) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 174.00 432.50 Tm (Calculation) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 425.55 432.50 Tm (Result) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 432.50 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 413.00 Tm (Bonds sold) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 413.00 Tm ($80,000 / \(1 - 0.20\)) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 402.74 413.00 Tm ($100,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 413.00 Tm ($100,000.00) Tj ET
+0.965 0.976 0.980 rg 48.00 387.50 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 393.50 Tm (Gain) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 393.50 Tm (sale \327 100%, basis is zero) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 402.74 393.50 Tm ($100,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 393.50 Tm ($100,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 374.00 Tm (Gains tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 374.00 Tm ($100,000 \327 20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 374.00 Tm ($20,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 374.00 Tm ($20,000.00) Tj ET
+0.965 0.976 0.980 rg 48.00 348.50 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 354.50 Tm (Received) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 354.50 Tm ($100,000 - $20,000) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 354.50 Tm ($80,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 354.50 Tm ($80,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 335.00 Tm (From deferred) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 174.00 335.00 Tm (not needed) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 428.73 335.00 Tm ($0.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 335.00 Tm ($0.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 445.50 m 564.00 445.50 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 329.00 m 564.00 329.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 426.50 m 564.00 426.50 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 305.00 Tm (VALUE AT YEAR END) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 300.00 m 564.00 300.00 l S
+0.902 0.933 0.941 rg 48.00 273.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 279.00 Tm (Sleeve) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 204.00 279.00 Tm (Worked total) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 279.00 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 259.50 Tm (Taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 204.00 259.50 Tm ($250,000 - $100,000) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 259.50 Tm ($150,000.00) Tj ET
+0.965 0.976 0.980 rg 48.00 234.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 240.00 Tm (Tax-deferred) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 204.00 240.00 Tm (unchanged) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 240.00 Tm ($750,000.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 292.00 m 564.00 292.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 234.00 m 564.00 234.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 273.00 m 564.00 273.00 l S
+0.957 0.969 0.973 rg 48.00 186.00 516.00 40.00 re f
+0.106 0.227 0.294 rg 48.00 186.00 3.00 40.00 re f
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 206.50 Tm (The $20,000 gains tax leaves with the sale. It is not charged again afterward, so taxable finishes at $150,000 rather) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 193.50 Tm (than at $150,000 minus another $20,000. The one-cent reserve is not binding.) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 13 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
+endobj
+15 0 obj
+<< /Length 7649 >>
+stream
+1.25 w 0.106 0.227 0.294 RG 48.00 742.00 m 564.00 742.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 750.00 Tm (FINPROJ) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 476.86 750.00 Tm (Tax withdrawal  -  year 1) Tj ET
+0.50 w 0.816 0.855 0.878 RG 48.00 36.00 m 564.00 36.00 l S
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 24.00 Tm (Python engine  |  projection 1  |  price return 0%) Tj ET
+BT /Helvetica 8.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 543.98 24.00 Tm (6  /  6) Tj ET
+BT /Helvetica-Bold 18.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 704.00 Tm (Case 5) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 682.00 Tm (The same zero-basis bonds, but only $50,000 of them. The $70,000 expense continues into the deferred sleeve.) Tj ET
+BT /Helvetica 10.00 Tf 0.345 0.404 0.435 rg 1 0 0 1 48.00 668.00 Tm (Gains tax is set aside before the sale.) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 644.00 Tm (OPENING VALUE) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 639.00 m 564.00 639.00 l S
+0.902 0.933 0.941 rg 48.00 612.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 618.00 Tm () Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 355.33 618.00 Tm (Engine) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 394.00 618.00 Tm (Check) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 598.50 Tm (Taxable bonds) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 339.47 598.50 Tm ($50,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 394.00 598.50 Tm ($50,000.00, basis $0.00) Tj ET
+0.965 0.976 0.980 rg 48.00 573.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 579.00 Tm (Tax-deferred stocks) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 334.74 579.00 Tm ($950,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 394.00 579.00 Tm ($950,000.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 631.00 m 564.00 631.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 573.00 m 564.00 573.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 612.00 m 564.00 612.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 549.00 Tm (WHO PAYS) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 544.00 m 564.00 544.00 l S
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 523.00 Tm (Selling all $50,000 would deliver $40,000 after the 20% gains tax and leave taxable at zero. The engine sells $49,999.99) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 510.00 Tm (instead, so one cent remains. That sale delivers just under $40,000. The other $30,000.01 is grossed up on the deferred) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 48.00 497.00 Tm (sleeve at the 20% ordinary rate.) Tj ET
+0.902 0.933 0.941 rg 48.00 475.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 481.00 Tm (Step) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 184.00 481.00 Tm (Calculation) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 425.55 481.00 Tm (Result) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 481.00 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 461.50 Tm (Bonds sold) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 461.50 Tm ($50,000 - $0.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 461.50 Tm ($49,999.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 461.50 Tm ($49,999.99) Tj ET
+0.965 0.976 0.980 rg 48.00 436.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 442.00 Tm (Gains tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 442.00 Tm ($49,999.99 \327 20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 442.00 Tm ($10,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 442.00 Tm ($10,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 422.50 Tm (Net from taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 422.50 Tm ($49,999.99 - $10,000.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 422.50 Tm ($39,999.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 422.50 Tm () Tj ET
+0.965 0.976 0.980 rg 48.00 397.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 403.00 Tm (Still needed) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 403.00 Tm ($70,000 - $39,999.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 403.00 Tm ($30,000.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 558.00 403.00 Tm () Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 383.50 Tm (Deferred gross) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 383.50 Tm ($30,000.01 / \(1 - 0.20\)) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 407.47 383.50 Tm ($37,500.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 383.50 Tm ($37,500.01) Tj ET
+0.965 0.976 0.980 rg 48.00 358.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 364.00 Tm (Ordinary tax) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 184.00 364.00 Tm ($37,500.01 \327 20%) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 412.19 364.00 Tm ($7,500.00) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 520.19 364.00 Tm ($7,500.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 494.00 m 564.00 494.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 358.00 m 564.00 358.00 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 475.00 m 564.00 475.00 l S
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 48.00 334.00 Tm (VALUE AT YEAR END) Tj ET
+0.60 w 0.816 0.855 0.878 RG 48.00 329.00 m 564.00 329.00 l S
+0.902 0.933 0.941 rg 48.00 302.00 516.00 19.00 re f
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 54.00 308.00 Tm (Sleeve) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 194.00 308.00 Tm (Worked total) Tj ET
+BT /Helvetica-Bold 8.00 Tf 0.106 0.227 0.294 rg 1 0 0 1 531.33 308.00 Tm (Engine) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 288.50 Tm (Taxable) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 288.50 Tm (one cent after the sale) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 536.73 288.50 Tm ($0.01) Tj ET
+0.965 0.976 0.980 rg 48.00 263.00 516.00 19.50 re f
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 269.00 Tm (Tax-deferred) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 269.00 Tm ($950,000 - $37,500.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 510.74 269.00 Tm ($912,499.99) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 54.00 249.50 Tm (Gross withdrawn) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 194.00 249.50 Tm ($49,999.99 + $37,500.01) Tj ET
+BT /Helvetica 8.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 515.47 249.50 Tm ($87,500.00) Tj ET
+0.80 w 0.106 0.227 0.294 RG 48.00 321.00 m 564.00 321.00 l S
+0.80 w 0.106 0.227 0.294 RG 48.00 243.50 m 564.00 243.50 l S
+0.40 w 0.816 0.855 0.878 RG 48.00 302.00 m 564.00 302.00 l S
+0.957 0.969 0.973 rg 48.00 195.50 516.00 40.00 re f
+0.106 0.227 0.294 rg 48.00 195.50 3.00 40.00 re f
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 216.00 Tm (The household receives $70,000. About $10,000 of the taxable sale is capital-gains tax, and $7,500 of the deferred) Tj ET
+BT /Helvetica 9.50 Tf 0.133 0.145 0.157 rg 1 0 0 1 60.00 203.00 Tm (withdrawal is ordinary tax. Taxable finishes at $0.01, not below zero.) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 15 0 R /Resources << /Font << /Helvetica 3 0 R /Helvetica-Bold 4 0 R >> >> >>
+endobj
 xref
-0 13
+0 17
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
-0000000135 00000 n 
-0000000232 00000 n 
-0000000334 00000 n 
-0000010305 00000 n 
-0000010460 00000 n 
-0000019505 00000 n 
-0000019660 00000 n 
-0000028681 00000 n 
-0000028837 00000 n 
-0000038354 00000 n 
-trailer << /Size 13 /Root 1 0 R /Info << /Title (finproj tax withdrawal cases) >> >>
+0000000149 00000 n 
+0000000246 00000 n 
+0000000348 00000 n 
+0000010420 00000 n 
+0000010575 00000 n 
+0000018692 00000 n 
+0000018847 00000 n 
+0000024286 00000 n 
+0000024442 00000 n 
+0000029775 00000 n 
+0000029932 00000 n 
+0000037490 00000 n 
+0000037647 00000 n 
+0000045349 00000 n 
+trailer << /Size 17 /Root 1 0 R /Info << /Title (finproj tax withdrawal cases) >> >>
 startxref
-38511
+45506
 %%EOF
