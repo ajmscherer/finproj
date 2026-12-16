@@ -1042,9 +1042,12 @@ fn run_tax_projection(
                 ("incomeBase", snap.ordinary_base),
                 ("gainBase", snap.gain_base),
                 ("taxBasis", snap.tax_basis),
-                ("taxableValue", snap.taxable_value),
-                ("deferredValue", snap.deferred_value),
-                ("freeValue", snap.free_value),
+                ("taxableValue", snap.segment_value[tax::TaxSegment::Taxable as usize]),
+                (
+                    "deferredValue",
+                    snap.segment_value[tax::TaxSegment::TaxDeferred as usize],
+                ),
+                ("freeValue", snap.segment_value[tax::TaxSegment::TaxFree as usize]),
             ];
             for (variable, value) in scalars {
                 write_csv_line(csv, id, period, variable, "", value)?;

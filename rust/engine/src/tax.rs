@@ -4,10 +4,58 @@
 
 use super::{grow_sleeve, rebalance, total};
 
+/// One tax sleeve. The discriminant is that sleeve's index in a book's lines.
+#[repr(usize)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum TaxSegment {
+    Taxable = 0,
+    TaxDeferred = 1,
+    TaxFree = 2,
+}
+
+impl TaxSegment {
+    const ALL: [TaxSegment; 3] = [
+        TaxSegment::Taxable,
+        TaxSegment::TaxDeferred,
+        TaxSegment::TaxFree,
+    ];
+
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// One portfolio checkpoint inside the year, in order.
+#[repr(usize)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum YearStage {
+    Bop = 0,
+    Held = 1,
+    Mixed = 2,
+    Market = 3,
+    Moved = 4,
+    Finished = 5,
+}
+
+impl YearStage {
+    const ALL: [YearStage; 6] = [
+        YearStage::Bop,
+        YearStage::Held,
+        YearStage::Mixed,
+        YearStage::Market,
+        YearStage::Moved,
+        YearStage::Finished,
+    ];
+
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
 #[derive(Clone)]
 pub struct TaxSpec {
-    pub ordinary: f64,
-    pub gains: f64,
+    pub yield_income_tax_rate: f64,
+    pub capital_gain_tax: f64,
     pub yields: Vec<f64>,
     pub shares: Vec<(f64, f64, f64)>,
     pub basis_ratio: Vec<f64>,
@@ -35,9 +83,7 @@ pub struct YearSnap {
     pub ordinary_base: f64,
     pub gain_base: f64,
     pub tax_basis: f64,
-    pub taxable_value: f64,
-    pub deferred_value: f64,
-    pub free_value: f64,
+    pub segment_value: [f64; 3],
     pub yield_amount: Vec<f64>,
     pub yield_income: Vec<f64>,
 }
@@ -54,8 +100,8 @@ pub struct TaxBooks {
 }
 
 pub fn parse_tax(reader: &mut super::Reader<'_>, n_assets: usize) -> Result<TaxSpec, String> {
-    let ordinary = reader.f64()?;
-    let gains = reader.f64()?;
+    let yield_income_tax_rate = reader.f64()?;
+    let capital_gain_tax = reader.f64()?;
     let mut yields = Vec::with_capacity(n_assets);
     let mut shares = Vec::with_capacity(n_assets);
     let mut basis_ratio = Vec::with_capacity(n_assets);
@@ -68,15 +114,15 @@ pub fn parse_tax(reader: &mut super::Reader<'_>, n_assets: usize) -> Result<TaxS
         basis_ratio.push(reader.f64()?);
     }
     Ok(TaxSpec {
-        ordinary,
-        gains,
+        yield_income_tax_rate,
+        capital_gain_tax,
         yields,
         shares,
         basis_ratio,
     })
 }
 
-fn rate(value: f64) -> f64 {
+fn clip_rate(value: f64) -> f64 {
     if value <= 0.0 {
         0.0
     } else if value >= 0.99 {
@@ -98,15 +144,19 @@ fn shares_of(spec: &TaxSpec, index: usize) -> (f64, f64, f64) {
     (taxable / sum, deferred / sum, free / sum)
 }
 
-fn target(mix: &[(usize, f64)], spec: &TaxSpec, segment: usize) -> Vec<(usize, f64)> {
+fn segment_share(spec: &TaxSpec, index: usize, segment: TaxSegment) -> f64 {
+    let (taxable, deferred, free) = shares_of(spec, index);
+    match segment {
+        TaxSegment::Taxable => taxable,
+        TaxSegment::TaxDeferred => deferred,
+        TaxSegment::TaxFree => free,
+    }
+}
+
+fn target(mix: &[(usize, f64)], spec: &TaxSpec, segment: TaxSegment) -> Vec<(usize, f64)> {
     let mut weights = Vec::new();
     for (index, weight) in mix {
-        let share = match segment {
-            0 => shares_of(spec, *index).0,
-            1 => shares_of(spec, *index).1,
-            _ => shares_of(spec, *index).2,
-        };
-        let scaled = weight * share;
+        let scaled = weight * segment_share(spec, *index, segment);
         if scaled > 0.0 {
             weights.push((*index, scaled));
         }
@@ -124,17 +174,18 @@ impl TaxBooks {
         replenishment: usize,
     ) -> Self {
         let n_assets = start.len();
-        let mut lines = vec![vec![0.0; n_assets]; 3];
+        let mut lines = vec![vec![0.0; n_assets]; TaxSegment::ALL.len()];
         let mut basis = vec![0.0; n_assets];
         for (index, value) in start.iter().enumerate() {
             let (taxable, deferred, free) = shares_of(spec, index);
-            lines[0][index] = value * taxable;
-            lines[1][index] = value * deferred;
-            lines[2][index] = value * free;
+            lines[TaxSegment::Taxable.index()][index] = value * taxable;
+            lines[TaxSegment::TaxDeferred.index()][index] = value * deferred;
+            lines[TaxSegment::TaxFree.index()][index] = value * free;
             let ratio = spec.basis_ratio.get(index).copied().unwrap_or(1.0);
-            basis[index] = lines[0][index] * ratio;
+            basis[index] = lines[TaxSegment::Taxable.index()][index] * ratio;
         }
-        let targets = (0..3)
+        let targets = TaxSegment::ALL
+            .into_iter()
             .map(|segment| target(rebalance_mix, spec, segment))
             .collect();
         let buffers = lines
@@ -164,9 +215,9 @@ impl TaxBooks {
     }
 
     pub fn advance(&mut self, flow: f64, returns: &[f64]) -> Result<YearSnap, String> {
-        let n_assets = self.lines[0].len();
+        let n_assets = self.lines[TaxSegment::Taxable.index()].len();
         let flows = self.route(flow);
-        let mut stages = vec![vec![0.0; n_assets]; 6];
+        let mut stages = vec![vec![0.0; n_assets]; YearStage::ALL.len()];
         let mut contributions = 0.0;
         let mut withdrawals = 0.0;
         let mut depletion = 0.0;
@@ -183,50 +234,71 @@ impl TaxBooks {
         let mut yield_amount = vec![0.0; n_assets];
         let mut yield_income = vec![0.0; n_assets];
 
-        for (segment, segment_flow) in flows.into_iter().enumerate() {
+        for segment in TaxSegment::ALL {
+            let segment_flow = flows[segment.index()];
             let incoming = segment_flow.max(0.0);
             let outgoing = (-segment_flow).max(0.0);
-            if incoming > 0.0 && segment == 0 {
+            if incoming > 0.0 && segment == TaxSegment::Taxable {
                 let cash = self.liquidity;
                 self.basis[cash] += incoming;
             }
             let (bop, held, mixed, taken, short) = pre_return(
-                &self.lines[segment],
+                &self.lines[segment.index()],
                 segment_flow,
                 self.liquidity,
                 self.shortfall,
-                &self.targets[segment],
+                &self.targets[segment.index()],
             )?;
+            let mut segment_stage: [Vec<f64>; 6] = std::array::from_fn(|_| Vec::new());
+            segment_stage[YearStage::Bop.index()] = bop;
+            segment_stage[YearStage::Held.index()] = held;
+            segment_stage[YearStage::Mixed.index()] = mixed;
             contributions += incoming;
             withdrawals += outgoing;
             depletion += taken;
             gap += short;
-            if segment == 0 && outgoing > 0.0 {
-                let (paid, updated, sold) = sale_tax_of(&bop, &held, &self.basis, rate(self.spec.gains));
+            if segment == TaxSegment::Taxable && outgoing > 0.0 {
+                let (paid, updated, sold) = sale_tax_of(
+                    &segment_stage[YearStage::Bop.index()],
+                    &segment_stage[YearStage::Held.index()],
+                    &self.basis,
+                    clip_rate(self.spec.capital_gain_tax),
+                );
                 self.basis = updated;
                 sale_tax += paid;
                 gain_base += sold;
-            } else if segment == 1 && outgoing > 0.0 {
+            } else if segment == TaxSegment::TaxDeferred && outgoing > 0.0 {
                 ordinary_base += outgoing;
-                ordinary_tax += outgoing * rate(self.spec.ordinary);
+                ordinary_tax += outgoing * clip_rate(self.spec.yield_income_tax_rate);
             }
             let mut realized = 0.0;
-            if segment == 0 {
-                let (updated, pnl) = realize(&held, &mixed, &self.basis);
+            if segment == TaxSegment::Taxable {
+                let (updated, pnl) = realize(
+                    &segment_stage[YearStage::Held.index()],
+                    &segment_stage[YearStage::Mixed.index()],
+                    &self.basis,
+                );
                 self.basis = updated;
                 realized += pnl;
             }
-            let mut market = mixed.clone();
-            for (index, value) in market.iter_mut().enumerate() {
-                let asset_return = returns.get(index).copied().unwrap_or(0.0);
-                *value = grow_sleeve(*value, asset_return);
-            }
-            let market_gain = total(&market) - total(&mixed);
+            segment_stage[YearStage::Market.index()] = segment_stage[YearStage::Mixed.index()]
+                .iter()
+                .enumerate()
+                .map(|(index, value)| {
+                    grow_sleeve(*value, returns.get(index).copied().unwrap_or(0.0))
+                })
+                .collect();
+            let market_gain = total(&segment_stage[YearStage::Market.index()])
+                - total(&segment_stage[YearStage::Mixed.index()]);
             gain += market_gain;
-            let mut grown = market.clone();
-            if segment == 0 {
-                let (next, next_basis, paid, income, amounts, incomes) =
-                    apply_yield(&grown, &self.basis, &self.spec.yields, rate(self.spec.ordinary));
+            let mut grown = segment_stage[YearStage::Market.index()].clone();
+            if segment == TaxSegment::Taxable {
+                let (next, next_basis, paid, income, amounts, incomes) = apply_yield(
+                    &grown,
+                    &self.basis,
+                    &self.spec.yields,
+                    clip_rate(self.spec.yield_income_tax_rate),
+                );
                 grown = next;
                 self.basis = next_basis;
                 yield_tax += paid;
@@ -234,52 +306,64 @@ impl TaxBooks {
                 yield_amount = amounts;
                 yield_income = incomes;
             }
-            let (moved, mut finished, refill) = if market_gain >= 0.0 {
-                let refill = (self.buffers[segment] - grown[self.liquidity]).min(market_gain);
-                let mut moved = grown.clone();
-                moved[self.liquidity] += refill;
-                moved[self.replenishment] -= refill;
-                let mut finished = moved.clone();
-                rebalance(&mut finished, &self.targets[segment])?;
-                if segment == 0 {
-                    let (after_refill, refill_pnl) = realize(&grown, &moved, &self.basis);
-                    let (updated, trade_pnl) = realize(&moved, &finished, &after_refill);
+            let refill = if market_gain >= 0.0 {
+                let refill =
+                    (self.buffers[segment.index()] - grown[self.liquidity]).min(market_gain);
+                segment_stage[YearStage::Moved.index()] = grown.clone();
+                segment_stage[YearStage::Moved.index()][self.liquidity] += refill;
+                segment_stage[YearStage::Moved.index()][self.replenishment] -= refill;
+                segment_stage[YearStage::Finished.index()] =
+                    segment_stage[YearStage::Moved.index()].clone();
+                rebalance(
+                    &mut segment_stage[YearStage::Finished.index()],
+                    &self.targets[segment.index()],
+                )?;
+                if segment == TaxSegment::Taxable {
+                    let (after_refill, refill_pnl) = realize(
+                        &grown,
+                        &segment_stage[YearStage::Moved.index()],
+                        &self.basis,
+                    );
+                    let (updated, trade_pnl) = realize(
+                        &segment_stage[YearStage::Moved.index()],
+                        &segment_stage[YearStage::Finished.index()],
+                        &after_refill,
+                    );
                     self.basis = updated;
                     realized += refill_pnl + trade_pnl;
                 }
-                (moved, finished, refill)
+                refill
             } else {
-                (grown.clone(), grown, 0.0)
+                segment_stage[YearStage::Moved.index()] = grown.clone();
+                segment_stage[YearStage::Finished.index()] = grown;
+                0.0
             };
-            if segment == 0 {
+            if segment == TaxSegment::Taxable {
                 let taxed = realized.max(0.0);
                 gain_base += taxed;
-                let paid = rate(self.spec.gains) * taxed;
+                let paid = clip_rate(self.spec.capital_gain_tax) * taxed;
                 if paid > 0.0 {
-                    finished[self.liquidity] -= paid;
+                    segment_stage[YearStage::Finished.index()][self.liquidity] -= paid;
                     self.basis[self.liquidity] -= paid;
                     rebalance_tax += paid;
                     sale_tax += paid;
                 }
             }
             replenished += refill;
-            self.lines[segment] = finished.clone();
-            add(&mut stages[0], &bop);
-            add(&mut stages[1], &held);
-            add(&mut stages[2], &mixed);
-            add(&mut stages[3], &market);
-            add(&mut stages[4], &moved);
-            add(&mut stages[5], &finished);
+            self.lines[segment.index()] = segment_stage[YearStage::Finished.index()].clone();
+            for stage in YearStage::ALL {
+                add(&mut stages[stage.index()], &segment_stage[stage.index()]);
+            }
         }
 
-        let available_after = stages[0][self.liquidity] - depletion;
+        let available_after = stages[YearStage::Bop.index()][self.liquidity] - depletion;
         Ok(YearSnap {
-            bop: stages[0].clone(),
-            ptf1: stages[1].clone(),
-            ptf2: stages[2].clone(),
-            ptf3: stages[3].clone(),
-            ptf4: stages[4].clone(),
-            ptf5: stages[5].clone(),
+            bop: stages[YearStage::Bop.index()].clone(),
+            ptf1: stages[YearStage::Held.index()].clone(),
+            ptf2: stages[YearStage::Mixed.index()].clone(),
+            ptf3: stages[YearStage::Market.index()].clone(),
+            ptf4: stages[YearStage::Moved.index()].clone(),
+            ptf5: stages[YearStage::Finished.index()].clone(),
             contributions,
             withdrawals,
             cash_depletion: depletion,
@@ -295,9 +379,11 @@ impl TaxBooks {
             ordinary_base,
             gain_base,
             tax_basis: self.basis.iter().sum(),
-            taxable_value: self.lines[0].iter().sum(),
-            deferred_value: self.lines[1].iter().sum(),
-            free_value: self.lines[2].iter().sum(),
+            segment_value: [
+                self.lines[TaxSegment::Taxable.index()].iter().sum(),
+                self.lines[TaxSegment::TaxDeferred.index()].iter().sum(),
+                self.lines[TaxSegment::TaxFree.index()].iter().sum(),
+            ],
             yield_amount,
             yield_income,
         })
@@ -309,66 +395,59 @@ impl TaxBooks {
         }
         let mut need = -flow;
         let mut grosses = [0.0, 0.0, 0.0];
-        let mut active: Vec<usize> = self
-            .lines
-            .iter()
-            .enumerate()
-            .filter(|(_, lines)| total(lines) > 1e-8)
-            .map(|(index, _)| index)
+        let mut active: Vec<TaxSegment> = TaxSegment::ALL
+            .into_iter()
+            .filter(|segment| total(&self.lines[segment.index()]) > 1e-8)
             .collect();
         if active.is_empty() {
-            active.push(0);
+            active.push(TaxSegment::Taxable);
         }
-        let last = *active.last().unwrap_or(&0);
-        for index in active {
+        let last = *active.last().unwrap_or(&TaxSegment::Taxable);
+        for segment in active {
             if need <= 1e-6 {
                 break;
             }
-            let gross = self.gross_for(index, need, index == last);
-            grosses[index] = gross;
-            need -= self.net_of(index, gross);
+            let gross = self.gross_for(segment, need, segment == last);
+            grosses[segment.index()] = gross;
+            need -= self.net_of(segment, gross);
         }
         if need > 1e-4 {
-            grosses[0] += self.gross_for(0, need, true);
+            grosses[TaxSegment::Taxable.index()] += self.gross_for(TaxSegment::Taxable, need, true);
         }
         grosses.iter().map(|amount| -amount).collect()
     }
 
-    fn net_of(&self, segment: usize, gross: f64) -> f64 {
+    fn net_of(&self, segment: TaxSegment, gross: f64) -> f64 {
         if gross <= 0.0 {
             return 0.0;
         }
-        if segment == 1 {
-            return gross * (1.0 - rate(self.spec.ordinary));
+        if segment == TaxSegment::TaxDeferred {
+            return gross * (1.0 - clip_rate(self.spec.yield_income_tax_rate));
         }
-        if segment == 2 || self.spec.gains <= 0.0 {
+        if segment == TaxSegment::TaxFree || self.spec.capital_gain_tax <= 0.0 {
             return gross;
         }
+        let lines = &self.lines[segment.index()];
         let (_bop, held, _mixed, _taken, _short) =
-            pre_return(&self.lines[segment], -gross, self.liquidity, self.shortfall, &[])
-                .unwrap_or_else(|_| {
-                    (
-                        self.lines[segment].clone(),
-                        self.lines[segment].clone(),
-                        self.lines[segment].clone(),
-                        0.0,
-                        0.0,
-                    )
-                });
-        let (tax, _basis, _gain) = sale_tax_of(&self.lines[segment], &held, &self.basis, rate(self.spec.gains));
+            pre_return(lines, -gross, self.liquidity, self.shortfall, &[]).unwrap_or_else(|_| {
+                (lines.clone(), lines.clone(), lines.clone(), 0.0, 0.0)
+            });
+        let (tax, _basis, _gain) =
+            sale_tax_of(lines, &held, &self.basis, clip_rate(self.spec.capital_gain_tax));
         gross - tax
     }
 
-    fn gross_for(&self, segment: usize, need: f64, allow_negative: bool) -> f64 {
+    fn gross_for(&self, segment: TaxSegment, need: f64, allow_negative: bool) -> f64 {
         if need <= 1e-8 {
             return 0.0;
         }
-        let value = total(&self.lines[segment]).max(0.0);
-        let mut gross = if segment == 1 && self.spec.ordinary > 0.0 {
-            need / (1.0 - rate(self.spec.ordinary))
-        } else if segment == 0 && self.spec.gains > 0.0 {
+        let value = total(&self.lines[segment.index()]).max(0.0);
+        let mut gross = if segment == TaxSegment::TaxDeferred && self.spec.yield_income_tax_rate > 0.0
+        {
+            need / (1.0 - clip_rate(self.spec.yield_income_tax_rate))
+        } else if segment == TaxSegment::Taxable && self.spec.capital_gain_tax > 0.0 {
             let mut low = need;
-            let mut high = need / (1.0 - rate(self.spec.gains));
+            let mut high = need / (1.0 - clip_rate(self.spec.capital_gain_tax));
             for _ in 0..48 {
                 let mid = (low + high) / 2.0;
                 if self.net_of(segment, mid) >= need - 1e-6 {
