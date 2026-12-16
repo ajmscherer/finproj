@@ -39,10 +39,7 @@ def main() -> None:
     
     config.viva_source = (
 
-        "life: Alex, man, born 1966\n"
-        "event: sale, year 2034, probability 10%\n"
-        "flow: proceeds, -400k, upon sale\n"
-#        "flow: pension, 25k per year, from year 2031, until Alex's death\n"
+        "flow: expenses, -70k per year"
     )
 
     config.output_dir = Path(__file__).resolve().parent.parent / "output" / "example"
