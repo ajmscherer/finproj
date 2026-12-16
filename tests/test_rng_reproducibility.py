@@ -34,6 +34,7 @@ class MixSeedTest(unittest.TestCase):
 class RunReproducibilityTest(unittest.TestCase):
     def _config(self, *, n: int, seed: int, tmp: str):
         config = default_config()
+        config.initial_capital = "1M"
         config.nb_projections = n
         config.rng_seed = seed
         config.output_dir = Path(tmp)

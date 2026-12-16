@@ -24,7 +24,7 @@ import sys
 from abc import ABC, abstractmethod
 from enum import Enum
 
-from tax_books import TaxBooks, advance_books
+from tax_books import TaxBooks, TaxSegment, advance_books
 
 # Independent RNG streams mixed into the master seed (not PYTHONHASHSEED).
 STREAM_RETURNS = 1
@@ -638,17 +638,25 @@ class Projection(Observable):
             {asset_id: values[position] for position, asset_id in enumerate(self._tax_ids)}
         )
 
-    def _process_tax_period(self, period: int) -> None:
-        self.period = period
+    def _period_flow(self, period: int) -> float:
+        """Fixed cash flow plus this year's wealth-linked fraction of opening value."""
         opening = self.ptf_eop.total_value()
         rate = self.wealth_rates[period - 1] if self.wealth_rates else 0.0
         wealth_dollars = 0.0 if opening <= 0.0 else opening * rate
-        flow = self.flows[period - 1] + wealth_dollars
-        self.notifyObservers(step=ps.BOP)
-        self.returns = {
-            key: max(-1.0, value / 100.0)
+        return self.flows[period - 1] + wealth_dollars
+
+    def _draw_returns(self, period: int) -> dict[str, float]:
+        """Decimal returns for the year, floored at -100% so they match applyReturns."""
+        return {
+        key: max(-1.0, value / 100.0)
             for key, value in self.correlated_returns.draw(period).items()
         }
+
+    def _process_tax_period(self, period: int) -> None:
+        self.period = period
+        flow = self._period_flow(period)
+        self.notifyObservers(step=ps.BOP)
+        self.returns = self._draw_returns(period)
         ordered = [self.returns.get(asset_id, 0.0) for asset_id in self._tax_ids]
         snap = advance_books(self.tax_books, flow, ordered)
         self.ptf_bop = self._portfolio_from(snap.bop)
@@ -673,9 +681,9 @@ class Projection(Observable):
         self.incomeBase = snap.ordinary_base
         self.gainBase = snap.gain_base
         self.taxBasis = snap.tax_basis
-        self.taxableValue = snap.taxable_value
-        self.deferredValue = snap.deferred_value
-        self.freeValue = snap.free_value
+        self.taxableValue = snap.segment_value[TaxSegment.TAXABLE]
+        self.deferredValue = snap.segment_value[TaxSegment.TAX_DEFERRED]
+        self.freeValue = snap.segment_value[TaxSegment.TAX_FREE]
         self.yieldAmount = {}
         self.yieldIncome = {}
         for asset_id, amount, income in zip(self._tax_ids, snap.yield_amount, snap.yield_income):
@@ -691,10 +699,7 @@ class Projection(Observable):
 
         # retrieve period
         self.period = period
-        opening = self.ptf_eop.total_value()
-        rate = self.wealth_rates[period - 1] if self.wealth_rates else 0.0
-        wealth_dollars = 0.0 if opening <= 0.0 else opening * rate
-        flow = self.flows[period - 1] + wealth_dollars
+        flow = self._period_flow(period)
         self.contributions = max(flow, 0)
         self.withdrawals = max(-flow, 0)
         contributions = self.contributions
@@ -727,11 +732,7 @@ class Projection(Observable):
         v1 = self.ptf2.total_value()
 
         # investment income (correlated draws via Cholesky decomposition)
-        # Floor at -100% so observers match the 1+r floor in applyReturns.
-        self.returns = {
-            k: max(-1.0, v / 100.0)
-            for k, v in self.correlated_returns.draw(period).items()
-        }
+        self.returns = self._draw_returns(period)
 
         # Apply returns
         self.ptf3 = self.ptf2.dup()

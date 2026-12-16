@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "code"))
 
-from tax_books import TaxBooks, TaxSpec, advance_books, plain_year
+from tax_books import TaxBooks, TaxSegment, TaxSpec, advance_books, plain_year
 
 
 def close(left: float, right: float, tol: float = 1e-6) -> bool:
@@ -146,9 +146,9 @@ class TaxBookTests(unittest.TestCase):
         snap = advance_books(opened, 0.0, [0.0, 0.10, 0.0])
         self.assertTrue(close(opened.lines[0][STOCKS], 100.0))
         self.assertTrue(close(opened.lines[1][BONDS], 110.0))
-        self.assertTrue(close(snap.taxable_value, 100.0))
-        self.assertTrue(close(snap.deferred_value, 110.0))
-        self.assertTrue(close(snap.free_value, 0.0))
+        self.assertTrue(close(snap.segment_value[TaxSegment.TAXABLE], 100.0))
+        self.assertTrue(close(snap.segment_value[TaxSegment.TAX_DEFERRED], 110.0))
+        self.assertTrue(close(snap.segment_value[TaxSegment.TAX_FREE], 0.0))
         self.assertTrue(close(snap.ptf5[BONDS], 110.0))
         self.assertTrue(close(snap.ptf5[STOCKS], 100.0))
 

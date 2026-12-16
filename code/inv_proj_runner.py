@@ -89,12 +89,12 @@ DEFAULT_NEW_ASSET_RISK = {"from_year": 1, "rv": "norm", "mu": 5.0, "sigma": 15.0
 
 @dataclass
 class SimulationConfig:
-    initial_capital: str = "1M"
-    contributions: str = "40k"
-    withdrawals: str = "0k"
-    cash_buffer: str = "100k"
-    max_year: int = 15
-    nb_projections: int = 2000
+    initial_capital: str = "0"
+    contributions: str = "0"
+    withdrawals: str = "0"
+    cash_buffer: str = "0"
+    max_year: int = 10
+    nb_projections: int = 100
     asset_catalog: AssetCatalog = field(default_factory=default_asset_catalog)
     risk_mix: dict[str, float] = field(
         default_factory=lambda: copy.deepcopy(DEFAULT_RISK_MIX_PRESETS["performance"])
@@ -663,16 +663,15 @@ def active_engine_name() -> str:
     return "Rust" if rust_engine_available() else "Python"
 
 
-def make_simulation_job(config: SimulationConfig) -> PythonSimulationJob | SimulationJob:
+def make_simulation_job(config: SimulationConfig, engine_preference: str|None = None) -> PythonSimulationJob | SimulationJob:
     """Start a job on the Rust engine, or on Python when Rust is unavailable."""
-    if active_engine_name() == "Rust":
-        return SimulationJob(config)
-    return PythonSimulationJob(config)
+    Job = SimulationJob if ((engine_preference == "Rust" or engine_preference is None) and active_engine_name() == "Rust") else PythonSimulationJob
+    return Job(config)
 
 
 def run_simulation(
     config: SimulationConfig,
-    progress_callback: Callable[..., None] | None = None,
+    progress_callback: Callable[..., None] | None = None, engine_preference: str|None = None
 ) -> RunResult:
     """
     Run a simulation. Uses the Rust engine when its library loads, and the
@@ -680,9 +679,6 @@ def run_simulation(
     config: the configuration for the simulation
     progress_callback: called after the run, with the finished fan chart
     """
-    job = make_simulation_job(config)
-    try:
-        job.run_batch(job.nb_projections, progress_callback)
-        return job.result()
-    finally:
-        job.close()
+    job = make_simulation_job(config, engine_preference)
+    job.run_batch(job.nb_projections, progress_callback)
+    return job.result()

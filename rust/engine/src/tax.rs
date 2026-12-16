@@ -123,9 +123,9 @@ impl TaxBooks {
         shortfall: usize,
         replenishment: usize,
     ) -> Self {
-        let width = start.len();
-        let mut lines = vec![vec![0.0; width]; 3];
-        let mut basis = vec![0.0; width];
+        let n_assets = start.len();
+        let mut lines = vec![vec![0.0; n_assets]; 3];
+        let mut basis = vec![0.0; n_assets];
         for (index, value) in start.iter().enumerate() {
             let (taxable, deferred, free) = shares_of(spec, index);
             lines[0][index] = value * taxable;
@@ -140,7 +140,7 @@ impl TaxBooks {
         let buffers = lines
             .iter()
             .map(|segment| {
-                if liquidity < width {
+                if liquidity < n_assets {
                     segment[liquidity]
                 } else {
                     0.0
@@ -164,9 +164,9 @@ impl TaxBooks {
     }
 
     pub fn advance(&mut self, flow: f64, returns: &[f64]) -> Result<YearSnap, String> {
-        let width = self.lines[0].len();
+        let n_assets = self.lines[0].len();
         let flows = self.route(flow);
-        let mut stages = vec![vec![0.0; width]; 6];
+        let mut stages = vec![vec![0.0; n_assets]; 6];
         let mut contributions = 0.0;
         let mut withdrawals = 0.0;
         let mut depletion = 0.0;
@@ -180,8 +180,8 @@ impl TaxBooks {
         let mut yield_base = 0.0;
         let mut ordinary_base = 0.0;
         let mut gain_base = 0.0;
-        let mut yield_amount = vec![0.0; width];
-        let mut yield_income = vec![0.0; width];
+        let mut yield_amount = vec![0.0; n_assets];
+        let mut yield_income = vec![0.0; n_assets];
 
         for (segment, segment_flow) in flows.into_iter().enumerate() {
             let incoming = segment_flow.max(0.0);
