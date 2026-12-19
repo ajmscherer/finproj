@@ -125,6 +125,30 @@ class VivaFlowEngineTest(unittest.TestCase):
             self.assertIn("latest of John.death and Lucy.death", text)
             self.assertIn("from latest of wedding and year 2035", text)
 
+    def test_country_japan_stays_a_yearly_amount(self):
+        source = (
+            "life: Aiko, woman, born 1968, country = Japan\n"
+            "flow: pension, 1k per year, until Aiko's death\n"
+        )
+        engine = VivaFlowEngine.build(source, start_year=2026, horizon_years=30)
+        first = engine.draw_flows(seed=1)
+        second = engine.draw_flows(seed=1)
+        self.assertEqual(first.flows, second.flows)
+        self.assertEqual(len(first.flows), 30)
+        self.assertTrue(any(value == 1000.0 for value in first.flows))
+        self.assertTrue(all(value in (0.0, 1000.0) for value in first.flows))
+
+    def test_smoking_does_not_silently_use_the_population_table(self):
+        source = (
+            "life: Pat, man, born 1968, smoking = smoker\n"
+            "flow: pension, 1k per year, until Pat's death\n"
+        )
+        with self.assertRaises(ValueError) as caught:
+            VivaFlowEngine.build(source, start_year=2026, horizon_years=10)
+        message = str(caught.exception)
+        self.assertIn("CSO_2017_ultimate_male_smoker", message)
+        self.assertIn("will not substitute", message)
+
 
 if __name__ == "__main__":
     unittest.main()

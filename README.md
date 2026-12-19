@@ -154,7 +154,7 @@ The amount parser accepts shorthand values such as `40k`, `1M`, and `2.5B`, so y
 - `tests/test_correlated_returns.py` — Statistical tests for correlated return sampling
 - `tests/test_asset_classes.py` — Tests for the asset catalog
 - `tests/test_assumptions.py` — Tests for assumptions save/load and config round-trip
-- `tests/test_viva_flow_engine.py` — Tests for Viva flow engine and program summarization
+- `tests/test_viva_flow_engine.py` — Tests for Viva flow engine and program summarization. A `country = Japan` life still becomes yearly amounts. A `smoking = smoker` life is refused before any amount is built.
 - `tests/test_inflation.py` — Tests for the inflation path and indexed cash flows
 
 ## How It Works
@@ -171,6 +171,8 @@ Each Monte Carlo run (`Projection` class) starts with an initial capital, splits
 - Applies those returns and optionally replenishes the cash buffer from gains (typically from Bonds).
 
 Cash flows come from Viva: flat contributions and withdrawals from the config are compiled into a Viva program together with any **Additional flows** DSL. Each projection draws its own flow path (`draw_flows(seed=projection_id)`), so probabilistic life events can vary across runs while staying deterministic for a given seed.
+
+Viva samples each death before it emits amounts. finproj keeps one net amount per year. It does not read the life, the mortality table, or the death year. A life with no table clause still uses the US SSA 2023 period table. `country = Japan` uses the Japanese period table bundled in Viva and still arrives here as yearly amounts. `country = Canada` uses the Canadian period table bundled in Viva and still arrives here as yearly amounts. `country = France`, the United Kingdom, Germany, Switzerland, Spain, Hong Kong, or Singapore uses that country's bundled period table and still arrives here as yearly amounts. `country = US` uses that same SSA table. `smoking = smoker` or `smoking = nonsmoker` asks Viva for an official 2017 CSO ultimate table. Those rates are not bundled, so building the engine raises instead of silently using the US table. A life can set only one of `mortality`, `country`, and `smoking`. The local virtualenv installs Viva editable from the Viva checkout, so a local run uses that checkout. `requirements.txt` still installs Viva from GitHub for a fresh install.
 
 A flow marked `with inflation` keeps its written amount. Each projection draws an inflation path that starts at the long-run rate, carries a share of last year's gap when persistence is set, and adds a shock when the range is above zero. The rate can fall below zero and stops at −100%. In the series' first year the level is 1. Later years compound the path onto the base. Asset returns use the averages and ranges stored for each asset. A correlation with an asset can move that asset, scaled by the asset's own range. A range of zero leaves the asset on its average. The Rust engine reads this as an `FPR2` block. A study with no indexed flow and a fixed inflation rate stays on `FPR1`.
 
